@@ -1,0 +1,3856 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>heart to flower · slovami.uz</title>
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  background: #000;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+canvas {
+  width: min(100vw, 56.25vh);
+  width: min(100vw, 56.25dvh);
+  max-height: 100vh;
+  max-height: 100dvh;
+  height: auto;
+  display: block;
+}
+#musicBar {
+  position: fixed;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  right: max(14px, env(safe-area-inset-right));
+  z-index: 10;
+  display: flex;
+  gap: 8px;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+#musicBar button {
+  background: rgba(20, 8, 14, 0.78);
+  color: #ffd9e6;
+  border: 1px solid rgba(255, 111, 168, 0.42);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 13px;
+  line-height: 1.2;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: background 0.2s, transform 0.1s;
+}
+#musicBar button:active {
+  transform: scale(0.96);
+}
+#musicBar button:hover {
+  background: rgba(255, 111, 168, 0.26);
+}
+@media (max-width: 600px) {
+  #musicBar {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  #musicBar button {
+    padding: 9px 15px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+}
+#errBox {
+  position: fixed;
+  inset: 16px;
+  margin: auto;
+  max-width: 420px;
+  height: fit-content;
+  padding: 16px;
+  border-radius: 12px;
+  background: rgba(40, 10, 20, 0.92);
+  color: #ffd9e6;
+  font: 14px/1.45 system-ui, sans-serif;
+  display: none;
+  z-index: 20;
+}
+</style>
+<body>
+<audio id="bgm" src="una-rosa.mp3" autoplay loop playsinline preload="auto"></audio>
+<input id="pickAudio" type="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg" hidden>
+<div id="musicBar">
+  <button id="btnPlay" type="button" title="Reproducir / Pausar música">♪ Música</button>
+  <button id="btnPick" type="button" title="Cargar archivo MP3">Elegir MP3</button>
+</div>
+<div id="errBox"></div>
+<script>
+(async () => {
+try {
+window.LETTER = [];
+var LOVE = [
+  "Я тебя люблю",
+  "I love you",
+  "Seni sevaman",
+  "Мен сени сүйөм",
+  "Мен сені жақсы көремін",
+  "Seni seviyorum",
+  "Səni sevirəm",
+  "Men seni söýärin",
+  "Мин сине яратам",
+  "Дӯстат медорам",
+  "Je t’aime",
+  "Te quiero",
+  "Te amo",
+  "Ti amo",
+  "Eu te amo",
+  "T’estimo",
+  "Te iubesc",
+  "Ich liebe dich",
+  "Ik hou van jou",
+  "Ek is lief vir jou",
+  "Jag älskar dig",
+  "Jeg elsker deg",
+  "Jeg elsker dig",
+  "Ég elska þig",
+  "Minä rakastan sinua",
+  "Ma armastan sind",
+  "Es tevi mīlu",
+  "Aš tave myliu",
+  "Kocham cię",
+  "Miluji tě",
+  "Milujem ťa",
+  "Szeretlek",
+  "Volim te",
+  "Волим те",
+  "Ljubim te",
+  "Обичам те",
+  "Те сакам",
+  "Я кохаю тебе",
+  "Я цябе кахаю",
+  "Σ’ αγαπώ",
+  "Të dua",
+  "Maite zaitut",
+  "Quérote",
+  "Dwi’n dy garu di",
+  "Tá grá agam duit",
+  "Tha gaol agam ort",
+  "Da garout a ran",
+  "Inħobbok",
+  "Ech hunn dech gär",
+  "Mi amas vin",
+  "Te amo ",
+  "მიყვარხარ",
+  "Ես սիրում եմ քեզ",
+  "أحبكِ",
+  "دوستت دارم",
+  "میں تم سے پیار کرتا ہوں",
+  "אני אוהב אותך",
+  "मैं तुमसे प्यार करता हूँ",
+  "म तिमीलाई माया गर्छु",
+  "আমি তোমাকে ভালোবাসি",
+  "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ",
+  "હું તને પ્રેમ કરું છું",
+  "நான் உன்னை காதலிக்கிறேன்",
+  "నేను నిన్ను ప్రేమిస్తున్నాను",
+  "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ",
+  "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു",
+  "මම ඔයාට ආදරෙයි",
+  "ผมรักคุณ",
+  "ຂ້ອຍຮັກເຈົ້າ",
+  "ខ្ញុំស្រលាញ់អ្នក",
+  "我爱你",
+  "我愛你",
+  "愛してる",
+  "사랑해",
+  "Би чамд хайртай",
+  "Anh yêu em",
+  "Aku cinta kamu",
+  "Saya cintakan awak",
+  "Mahal kita",
+  "Aku tresna kowe",
+  "Gihigugma ko ikaw",
+  "Nakupenda",
+  "Ndiyakuthanda",
+  "Ngiyakuthanda",
+  "Ndinokuda",
+  "Ndagukunda",
+  "Nkwagala",
+  "Ndimakukonda",
+  "Nalingi yo",
+  "Mo nifẹ rẹ",
+  "Ina son ki",
+  "A hụrụ m gị n’anya",
+  "Waan ku jeclahay",
+  "Tiako ianao",
+  "Aloha wau iā ‘oe",
+  "Ou te alofa ia te oe",
+  "Mwen renmen ou",
+  "Ez ji te hez dikim",
+]
+  .map((t) => t.trim())
+  .filter((t, i, a) => a.indexOf(t) == i);
+var NYW = [
+  "С Новым годом",
+  "счастья",
+  "пусть всё сбудется",
+  "здоровья",
+  "любви",
+  "с праздником",
+  "мечтай",
+  "новых побед",
+  "обнимаю",
+  "тепла в доме",
+  "Yangi yil bilan",
+  "смеха и радости",
+];
+var isMob =
+  /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+  matchMedia("(pointer:coarse)").matches;
+var cv = document.createElement("canvas");
+var gl = cv.getContext("webgl2", {
+  antialias: !isMob,
+  alpha: false,
+  preserveDrawingBuffer: true,
+  powerPreference: isMob ? "default" : "high-performance",
+});
+if (!gl) {
+  throw new Error("Tu navegador o dispositivo no soporta WebGL2.");
+}
+var seed = 11;
+var R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+var rr = (a, b) => a + (b - a) * R();
+var add = (a, b, s = 1) => [
+  a[0] + b[0] * s,
+  a[1] + b[1] * s,
+  a[2] + b[2] * s,
+];
+var mix = (a, b, t) => a + (b - a) * t;
+var mv = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t);
+var cross = (a, b) => [
+  a[1] * b[2] - a[2] * b[1],
+  a[2] * b[0] - a[0] * b[2],
+  a[0] * b[1] - a[1] * b[0],
+];
+var norm = (a) => {
+  const l = Math.hypot(...a) || 1;
+  return a.map((x) => x / l);
+};
+var grad = (s, t) => {
+  t = Math.min(0.9999, Math.max(0, t)) * (s.length - 1);
+  const i = t | 0;
+  return mv(s[i], s[i + 1], t - i);
+};
+var DN = 1;
+var W = 14e3;
+var AW = 4096;
+var RH = 128;
+var CW = 1024;
+var ph = [];
+var SETS = {};
+var few = [];
+var pick = (max = 99) => {
+  for (let k = 0; k < 9; k++) {
+    const f = ph[(R() * ph.length) | 0];
+    if (f.as < max) return f;
+  }
+  const q = few.filter((f) => f.as < max);
+  return q.length
+    ? q[(R() * q.length) | 0]
+    : [...few, ...ph].reduce((a, b) => (a.as < b.as ? a : b));
+};
+var strand = (out2, c, side, h, col, M, o = {}) => {
+  const n = o.n || 36,
+    P = [];
+  let L = [0];
+  for (let i = 0; i <= n; i++) {
+    P.push(c(i / n));
+    if (i) L.push(L[i - 1] + Math.hypot(...add(P[i], P[i - 1], -1)));
+  }
+  const tot = L[n];
+  let s = tot * (o.off ?? R() * 0.06);
+  const at = (d) => {
+    let i = 1;
+    while (i < n && L[i] < d) i++;
+    const f = (d - L[i - 1]) / (L[i] - L[i - 1] || 1);
+    return [(i - 1 + f) / n, mv(P[i - 1], P[i], f)];
+  };
+  while (s < tot) {
+    let f = pick(o.max || 99),
+      w = h * f.as;
+    if (s + w > tot) {
+      f = pick(6);
+      w = h * f.as;
+      if (s + w > tot * 1.02) {
+        break;
+      }
+    }
+    const [u, p] = at(s + w / 2),
+      a = at(Math.max(0, s + w * 0.1))[1],
+      b = at(Math.min(tot, s + w * 0.9))[1],
+      T = norm(add(b, a, -1)),
+      N = norm(cross(T, side(u)));
+    out2.push({
+      p: M ? M.p(p) : p,
+      T: M ? M.v(T) : T,
+      N: M ? M.v(N) : N,
+      c: col(u),
+      h: h * (M ? M.s : 1),
+      f,
+    });
+    s += w + h * 0.35;
+  }
+};
+var surf = (out2, S, axis, rows, h, col, M, o = {}) => {
+  const e = 0.015;
+  if (DN != 1 && rows.length > 1) {
+    h *= DN;
+    const m = Math.max(2, Math.round((rows.length - 1) / DN) + 1),
+      r0 = rows;
+    rows = rng(0, r0.length - 1, m).map((t) => {
+      const i = Math.min(r0.length - 2, t | 0);
+      return mix(r0[i], r0[i + 1], t - i);
+    });
+  }
+  for (const r of rows) {
+    const c = axis == "u" ? (u) => S(u, r) : (v) => S(r, v * 2 - 1);
+    strand(
+      out2,
+      c,
+      (x) =>
+        axis == "u"
+          ? norm(
+              add(
+                S(x, Math.min(1, r + e)),
+                S(x, Math.max(-1, r - e)),
+                -1,
+              ),
+            )
+          : norm(
+              add(
+                S(Math.min(1, r + e), x * 2 - 1),
+                S(Math.max(0, r - e), x * 2 - 1),
+                -1,
+              ),
+            ).map((z) => -z),
+      h,
+      (x) => (axis == "u" ? col(x, r) : col(r, x * 2 - 1)),
+      M,
+      o,
+    );
+  }
+};
+var place = (ax, s = 1, o = [0, 0, 0], spin = 0) => {
+  const y = norm(ax),
+    x = norm(cross(y, Math.abs(y[2]) > 0.95 ? [0, 1, 0] : [0, 0, 1])),
+    z = cross(x, y),
+    c = Math.cos(spin),
+    n = Math.sin(spin);
+  const v = (p) => {
+    const a = p[0] * c - p[2] * n,
+      b = p[0] * n + p[2] * c;
+    return [0, 1, 2].map((i) => x[i] * a + y[i] * p[1] + z[i] * b);
+  };
+  return { s, v, p: (p) => add(o, v(p), s) };
+};
+var arc = (phi, r0, y0, L, a, k, u) => {
+  const g = a + k * u,
+    r = r0 + (L * (Math.cos(a) - Math.cos(g))) / k,
+    y = y0 + (L * (Math.sin(g) - Math.sin(a))) / k;
+  return [r, y, g];
+};
+var rng = (a, b, n) =>
+  [...Array(n)].map(
+    (_, i) => a + (b - a) * (n > 1 ? i / (n - 1) : 0),
+  );
+var SG = [0.6, 0.68, 0.56];
+var FL = {
+  rose(
+    M,
+    b = 1,
+    pal = [
+      [0.1, 0, 0.02],
+      [0.42, 0, 0.08],
+      [0.95, 0.07, 0.2],
+      [1, 0.7, 0.72],
+    ],
+    q = 1,
+  ) {
+    const o = [],
+      N = 26;
+    for (let i = 0; i < N; i++) {
+      const l = i / (N - 1),
+        phi = i * 2.4 + 0.3,
+        sp = mix(1.7, 0.6, Math.pow(l, 0.6)),
+        Rt =
+          mix(0.08, 1.16, Math.pow(l, 1.05)) *
+          mix(0.36 + 0.1 * (1 - l), 1, b),
+        Rb = 0.04 + 0.12 * l,
+        H = mix(0.86, 0.5, Math.pow(l, 1.5)),
+        HH2 = mix(1 - 0.1 * l, H, b),
+        cu = l * 1.15 * b;
+      const S = (u, v) => {
+        const e =
+            u * (1 - (0.1 + 0.16 * l) * v * v * v * v - 0.05 * v * v),
+          r =
+            (Rb + (Rt - Rb) * Math.pow(e, mix(0.55, 0.85, l))) *
+            (1 + v * 0.1 * (1 - l * 0.7)),
+          y =
+            HH2 * Math.sin(Math.min(1, e * 1.22) * 1.5708) -
+            cu * Math.pow(Math.max(0, e - 0.8), 2) * 4.2 -
+            0.22 * l,
+          t = phi + v * sp;
+        return [r * Math.cos(t), y, r * Math.sin(t)];
+      };
+      const n = Math.max(3, Math.round(mix(4, 12, l) * q));
+      surf(
+        o,
+        S,
+        "v",
+        rng(mix(0.62, 0.34, l), 1, n),
+        mix(0.034, 0.046, l),
+        (u, v) =>
+          grad(
+            pal,
+            Math.pow(u, 3.4) *
+              (1 - 0.1 * v * v) *
+              (u > 0.985 ? 1 : 0.86) +
+              0.06,
+          ),
+        M,
+        { n: 28 },
+      );
+    }
+    return o;
+  },
+  tulip(
+    M,
+    b = 1,
+    pal = [
+      [0.75, 0.5, 0.12],
+      [0.95, 0.3, 0.14],
+      [1, 0.42, 0.3],
+      [1, 0.86, 0.7],
+    ],
+  ) {
+    const o = [];
+    for (let i = 0; i < 6; i++) {
+      const inn = i % 2,
+        phi = i * 1.0472 + 0.4,
+        sc = inn ? 0.86 : 1;
+      const S = (u, v) => {
+        const w =
+            0.74 *
+            Math.pow(
+              Math.sin(Math.PI * Math.min(1, u * 0.9 + 0.085)),
+              0.62,
+            ),
+          r =
+            sc *
+            (0.1 +
+              0.66 *
+                Math.pow(Math.sin(Math.PI * (0.06 + 0.6 * u)), 0.9) +
+              0.1 * u * u * b) *
+            (1 - 0.1 * v * v),
+          t = phi + v * w;
+        return [
+          r * Math.cos(t),
+          1.75 * u * (1 - 0.07 * v * v) - 0.35,
+          r * Math.sin(t),
+        ];
+      };
+      surf(
+        o,
+        S,
+        "u",
+        rng(-1, 1, inn ? 11 : 13),
+        0.052,
+        (u, v) =>
+          grad(
+            pal,
+            u * 0.72 +
+              (Math.abs(v) > 0.9 ? 0.3 : 0) +
+              (inn ? -0.12 : 0),
+          ),
+        M,
+      );
+    }
+    return o;
+  },
+  lily(M, b = 1) {
+    const o = [];
+    for (let i = 0; i < 6; i++) {
+      const phi = i * 1.0472,
+        inn = i % 2;
+      const S = (u, v) => {
+        const [r, y] = arc(
+            phi,
+            0.05,
+            inn ? 0.03 : 0,
+            1.62,
+            0.22,
+            1.75,
+            u,
+          ),
+          w =
+            (inn ? 0.34 : 0.27) *
+            Math.pow(
+              Math.sin(
+                Math.PI *
+                  Math.min(1, Math.pow(u, 0.75) * 0.95 + 0.04),
+              ),
+              0.85,
+            ),
+          c = [r * Math.cos(phi), y, r * Math.sin(phi)];
+        return add(
+          add(c, [-Math.sin(phi), 0, Math.cos(phi)], v * w),
+          [0, 1, 0],
+          Math.abs(v) * w * 0.35,
+        );
+      };
+      surf(
+        o,
+        S,
+        "u",
+        rng(-1, 1, 11),
+        0.052,
+        (u, v) => {
+          const m = Math.exp(-v * v * 9) * (1 - u * 0.7);
+          return mv(
+            [1, 0.93, 0.95],
+            [0.9, 0.16, 0.42],
+            Math.min(
+              1,
+              m * 0.95 + (0.25 - u) * 0.8 * (u < 0.25 ? 1 : 0),
+            ),
+          );
+        },
+        M,
+      );
+    }
+    for (let i = 0; i < 6; i++) {
+      const phi = i * 1.0472 + 0.5,
+        c = (u) => {
+          const [r, y] = arc(phi, 0.02, 0, 1.05, 0.12, 0.55, u);
+          return [r * Math.cos(phi), y, r * Math.sin(phi)];
+        };
+      for (let k = 0; k < 2; k++)
+        strand(
+          o,
+          c,
+          (u) => [-Math.sin(phi), 0.3 * k, Math.cos(phi)],
+          0.036,
+          (u) => (u > 0.8 ? [1, 0.5, 0.12] : [0.8, 0.78, 0.55]),
+          M,
+        );
+      const e = c(1);
+      for (let k = 0; k < 5; k++)
+        strand(
+          o,
+          (u) =>
+            add(e, [
+              (u - 0.5) * 0.26 * -Math.sin(phi),
+              (k - 2) * 0.02,
+              (u - 0.5) * 0.26 * Math.cos(phi),
+            ]),
+          () => [0, 1, 0.2],
+          0.036,
+          () => [1, 0.52, 0.14],
+          M,
+          { off: 0, max: 7 },
+        );
+    }
+    return o;
+  },
+  mum(
+    M,
+    b = 1,
+    NP2 = 210,
+    pal = [
+      [0.45, 0.02, 0.22],
+      [0.92, 0.26, 0.54],
+      [1, 0.6, 0.76],
+      [1, 0.92, 0.95],
+    ],
+    hs = 1,
+  ) {
+    const o = [];
+    for (let i = 0; i < NP2; i++) {
+      const l = Math.pow((i + 0.5) / NP2, 0.62),
+        phi = i * 2.399963,
+        j = rr(-1, 1),
+        a = mix(0.1 + 0.75 * l, 0.14 + 1.82 * l + j * 0.16, b),
+        k = mix(-0.5 - 1.1 * l, -0.75 - 0.55 * l + j * 0.35, b),
+        L =
+          mix(0.36, 1.24, Math.pow(l, 0.8)) *
+          mix(0.62, 1, b) *
+          (1 + j * 0.09);
+      const S = (u, v) => {
+        const [r, y, g] = arc(
+            phi,
+            0.03 + 0.13 * l,
+            -0.12 * l,
+            L,
+            a,
+            k,
+            u,
+          ),
+          w =
+            mix(0.07, 0.165, l) *
+            (0.34 + 0.66 * Math.min(1, u / 0.62)) *
+            Math.sqrt(Math.max(0.02, 1 - Math.pow(u, 4.5))),
+          n = v * v * w * 0.6;
+        return [
+          (r - Math.cos(g) * n) * Math.cos(phi) -
+            Math.sin(phi) * v * w,
+          y + Math.sin(g) * n,
+          (r - Math.cos(g) * n) * Math.sin(phi) +
+            Math.cos(phi) * v * w,
+        ];
+      };
+      surf(
+        o,
+        S,
+        "u",
+        rng(-0.95, 0.95, l > 0.5 ? 5 : l > 0.25 ? 4 : 3),
+        (0.034 + 0.016 * l) * hs,
+        (u, v) =>
+          grad(
+            pal,
+            u * 1 - 0.1 + l * 0.12 + (Math.abs(v) > 0.9 ? 0.1 : 0),
+          ),
+        M,
+        { n: 16 },
+      );
+    }
+    return o;
+  },
+  sun(M, b = 1) {
+    const o = [];
+    for (let ring = 0; ring < 2; ring++)
+      for (let i = 0; i < 21; i++) {
+        const phi = ((i + ring * 0.5) * 6.2832) / 21,
+          j = rr(-1, 1);
+        const S = (u, v) => {
+          const [r, y] = arc(
+              phi,
+              0.44,
+              ring * -0.05,
+              0.98 + j * 0.06,
+              1.35 + ring * 0.12 + j * 0.08,
+              -0.3 + j * 0.2,
+              u,
+            ),
+            w =
+              0.155 *
+              Math.pow(
+                Math.sin(Math.PI * Math.min(1, u * 0.9 + 0.09)),
+                0.7,
+              );
+          return [
+            r * Math.cos(phi) - Math.sin(phi) * v * w,
+            y + v * v * 0.05,
+            r * Math.sin(phi) + Math.cos(phi) * v * w,
+          ];
+        };
+        surf(
+          o,
+          S,
+          "u",
+          rng(-1, 1, 6),
+          0.047,
+          (u, v) =>
+            grad(
+              [
+                [0.62, 0.2, 0.02],
+                [0.88, 0.42, 0.04],
+                [0.96, 0.58, 0.12],
+                [1, 0.7, 0.34],
+              ],
+              u * 0.8 + (Math.abs(v) > 0.9 ? 0.2 : 0) - ring * 0.15,
+            ),
+          M,
+          { n: 18 },
+        );
+      }
+    for (let r = 0.05; r < 0.52; r += 0.036)
+      strand(
+        o,
+        (t) => [
+          r * Math.cos(t * 6.2832 + r * 9),
+          0.1 - 0.28 * r * r + 0.03,
+          r * Math.sin(t * 6.2832 + r * 9),
+        ],
+        (t) => [
+          -Math.cos(t * 6.2832 + r * 9),
+          0,
+          -Math.sin(t * 6.2832 + r * 9),
+        ],
+        0.036,
+        () =>
+          grad(
+            [
+              [0.3, 0.11, 0.03],
+              [0.42, 0.18, 0.05],
+              [0.85, 0.46, 0.1],
+            ],
+            Math.pow(r / 0.5, 3),
+          ),
+        M,
+        { off: 0, n: 48, max: r < 0.15 ? 4 : 9 },
+      );
+    return o;
+  },
+};
+var dome = (o, M, R0, y0, h0, pal, step = 0.036) => {
+  for (let r = 0.04; r < R0; r += step)
+    strand(
+      o,
+      (t) => [
+        r * Math.cos(t * 6.2832 + r * 9),
+        y0 + h0 * (1 - (r * r) / R0 / R0),
+        r * Math.sin(t * 6.2832 + r * 9),
+      ],
+      (t) => [
+        -Math.cos(t * 6.2832 + r * 9),
+        0,
+        -Math.sin(t * 6.2832 + r * 9),
+      ],
+      0.036,
+      () => grad(pal, Math.pow(r / R0, 1.6)),
+      M,
+      { off: 0, n: 40, max: r < 0.14 ? 4 : 8 },
+    );
+};
+var petal = (
+  o,
+  M,
+  phi,
+  r0,
+  y0,
+  L,
+  a,
+  k,
+  w,
+  f,
+  col,
+  rows,
+  h,
+  fr = 0,
+  cup = 0.35,
+  n = 16,
+) => {
+  const S = (u, v) => {
+    const [r, y, g] = arc(phi, r0, y0, L, a, k, u),
+      W2 = w * f(u),
+      q = v * v * W2 * cup,
+      z = fr * Math.sin(v * 7 + phi * 5) * u * u * u;
+    return [
+      (r - Math.cos(g) * (q + z)) * Math.cos(phi) -
+        Math.sin(phi) * v * W2,
+      y + Math.sin(g) * (q + z),
+      (r - Math.cos(g) * (q + z)) * Math.sin(phi) +
+        Math.cos(phi) * v * W2,
+    ];
+  };
+  surf(o, S, "u", rng(-0.96, 0.96, rows), h, col, M, { n });
+};
+var rim = (o, S, h, col, M, k = 0.97, u0 = 0.06) =>
+  strand(
+    o,
+    (t) =>
+      t < 0.5
+        ? S(
+            u0 + (1 - u0) * Math.sin(t * Math.PI),
+            -k * Math.min(1, (1 - t * 2) * 5),
+          )
+        : S(
+            u0 + (1 - u0) * Math.sin(t * Math.PI),
+            k * Math.min(1, (t * 2 - 1) * 5),
+          ),
+    (t) => {
+      const a = t < 0.5 ? -1 : 1;
+      return norm(
+        add(
+          S(Math.min(0.98, Math.sin(t * Math.PI)), a * 0.6),
+          S(Math.min(0.98, Math.sin(t * Math.PI)), a),
+          -1,
+        ),
+      );
+    },
+    h * DN,
+    col,
+    M,
+    { off: 0, n: 44, max: 9 },
+  );
+var oval = (u) =>
+  Math.pow(Math.sin(Math.PI * Math.min(1, u * 0.9 + 0.09)), 0.7);
+var wide = (u) =>
+  Math.pow(Math.sin(Math.PI * Math.min(1, u * 0.8 + 0.1)), 0.62);
+var point2 = (u) =>
+  Math.pow(
+    Math.sin(Math.PI * Math.min(1, Math.pow(u, 0.8) * 0.96 + 0.035)),
+    0.9,
+  );
+Object.assign(FL, {
+  daisy(M, b = 1) {
+    const o = [];
+    for (let ring = 0; ring < 2; ring++)
+      for (let i = 0; i < 17; i++) {
+        const j = rr(-1, 1);
+        petal(
+          o,
+          M,
+          ((i + ring * 0.5) * 6.2832) / 17,
+          0.3,
+          ring * -0.04,
+          1.02 + j * 0.05,
+          1.3 + ring * 0.14 + j * 0.07,
+          -0.12 + j * 0.2,
+          0.15,
+          oval,
+          (u, v) =>
+            grad(
+              [
+                [0.62, 0.5, 0.42],
+                [0.93, 0.88, 0.9],
+                [1, 1, 1],
+              ],
+              0.15 + u * 0.9 - ring * 0.18,
+            ),
+          6,
+          0.046,
+          0,
+          0.25,
+        );
+      }
+    dome(o, M, 0.36, -0.02, 0.2, [
+      [1, 0.86, 0.3],
+      [1, 0.68, 0.12],
+      [0.8, 0.42, 0.05],
+    ]);
+    return o;
+  },
+  peony(
+    M,
+    b = 1,
+    pal = [
+      [0.42, 0.03, 0.16],
+      [0.88, 0.24, 0.46],
+      [1, 0.58, 0.72],
+      [1, 0.92, 0.95],
+    ],
+  ) {
+    const o = [],
+      N = 46;
+    for (let i = 0; i < N; i++) {
+      const l = i / (N - 1),
+        j = rr(-1, 1),
+        phi = i * 2.399963,
+        sp = mix(0.75, 0.5, l),
+        L = mix(0.62, 1.38, Math.pow(l, 0.85)) * (1 + j * 0.02),
+        a = mix(0.05, 1.3, Math.pow(l, 1.25)) + j * 0.05,
+        k = mix(-0.35, -1.15, l),
+        r0 = 0.03 + 0.13 * l,
+        y0 = -0.22 * l;
+      const S = (u, v) => {
+        const e =
+            u *
+            (1 -
+              0.13 * v * v * v * v -
+              0.05 * Math.abs(Math.sin(v * 4.2 + i))),
+          [r, y, g] = arc(phi, r0, y0, L, a, k, e),
+          z = 0.05 * Math.sin(v * 8 + i * 2) * e * e * e,
+          t = phi + v * sp * (0.55 + 0.45 * e);
+        return [
+          (r + z) * Math.cos(t),
+          y + z * 0.6 - 0.1 * v * v * l,
+          (r + z) * Math.sin(t),
+        ];
+      };
+      surf(
+        o,
+        S,
+        "v",
+        rng(mix(0.45, 0.28, l), 1, Math.round(mix(5, 11, l))),
+        mix(0.032, 0.04, l),
+        (u, v) =>
+          grad(
+            pal,
+            Math.pow(u, 2.2) *
+              (0.78 + 0.12 * l) *
+              (u > 0.985 ? 1.18 : 0.95) +
+              0.1,
+          ),
+        M,
+        { n: 24, max: 8 },
+      );
+    }
+    return o;
+  },
+  lotus(M, b = 1) {
+    const o = [];
+    for (const [n, L, a, k, w, y] of [
+      [7, 1.02, 0.1, -0.1, 0.3, 0.02],
+      [9, 1.22, 0.42, -0.18, 0.32, 0],
+      [11, 1.36, 0.86, -0.3, 0.32, -0.04],
+      [11, 1.3, 1.28, -0.34, 0.28, -0.08],
+    ])
+      for (let i = 0; i < n; i++) {
+        const j = rr(-1, 1);
+        petal(
+          o,
+          M,
+          ((i + a) * 6.2832) / n,
+          0.12,
+          y,
+          L * (1 + j * 0.04),
+          a + j * 0.04,
+          k,
+          w,
+          point2,
+          (u, v) =>
+            grad(
+              [
+                [1, 0.9, 0.86],
+                [1, 0.8, 0.86],
+                [1, 0.52, 0.7],
+                [0.96, 0.26, 0.52],
+              ],
+              u * u * 0.95 + (Math.abs(v) > 0.85 ? 0.08 : 0),
+            ),
+          9,
+          0.046,
+          0,
+          0.55,
+        );
+      }
+    dome(o, M, 0.24, 0.2, 0.06, [
+      [1, 0.86, 0.36],
+      [0.92, 0.74, 0.22],
+    ]);
+    for (let i = 0; i < 26; i++) {
+      const a = i * 2.4,
+        c = (u) => [
+          (0.2 + 0.16 * u) * Math.cos(a),
+          0.05 + 0.4 * u,
+          (0.2 + 0.16 * u) * Math.sin(a),
+        ];
+      strand(
+        o,
+        c,
+        () => [-Math.sin(a), 0, Math.cos(a)],
+        0.034,
+        () => [1, 0.76, 0.26],
+        M,
+        { off: 0, max: 7 },
+      );
+    }
+    return o;
+  },
+  poppy(M, b = 1) {
+    const o = [];
+    for (let i = 0; i < 6; i++) {
+      const inn = i % 2;
+      petal(
+        o,
+        M,
+        i * 1.0472,
+        0.06,
+        inn ? 0.04 : -0.03,
+        inn ? 1.12 : 1.28,
+        inn ? 0.72 : 1.02,
+        -0.55,
+        inn ? 0.66 : 0.78,
+        wide,
+        (u, v) => {
+          const m = Math.max(0, 1 - u / 0.24);
+          return mv(
+            grad(
+              [
+                [0.62, 0.03, 0.03],
+                [0.95, 0.13, 0.08],
+                [1, 0.34, 0.2],
+                [1, 0.62, 0.46],
+              ],
+              u * 0.85 + 0.08 * Math.cos(v * 9 + i),
+            ),
+            [0.1, 0.02, 0.06],
+            m,
+          );
+        },
+        inn ? 13 : 15,
+        0.05,
+        0.03,
+        0.5,
+        20,
+      );
+    }
+    for (let i = 0; i < 6; i++) {
+      const inn = i % 2,
+        phi = i * 1.0472,
+        S = (u, v) => {
+          const [r, y, g] = arc(
+              phi,
+              0.06,
+              inn ? 0.04 : -0.03,
+              inn ? 1.12 : 1.28,
+              inn ? 0.72 : 1.02,
+              -0.55,
+              u,
+            ),
+            w = (inn ? 0.66 : 0.78) * wide(u),
+            q =
+              v * v * w * 0.5 +
+              0.03 * Math.sin(v * 7 + phi * 5) * u * u * u;
+          return [
+            (r - Math.cos(g) * q) * Math.cos(phi) -
+              Math.sin(phi) * v * w,
+            y + Math.sin(g) * q,
+            (r - Math.cos(g) * q) * Math.sin(phi) +
+              Math.cos(phi) * v * w,
+          ];
+        };
+      surf(
+        o,
+        S,
+        "v",
+        [0.9, 0.95, 1],
+        0.048,
+        () => [1, 0.5, 0.34],
+        M,
+        { n: 26 },
+      );
+    }
+    dome(o, M, 0.17, 0.06, 0.14, [
+      [0.62, 0.74, 0.42],
+      [0.36, 0.46, 0.24],
+    ]);
+    for (let i = 0; i < 46; i++) {
+      const a = i * 2.4,
+        L = 0.2 + (0.12 * (i % 3)) / 2,
+        c = (u) => [
+          (0.13 + L * u) * Math.cos(a),
+          0.05 + 0.24 * u,
+          (0.13 + L * u) * Math.sin(a),
+        ];
+      strand(
+        o,
+        c,
+        () => [-Math.sin(a), 0, Math.cos(a)],
+        0.034,
+        (u) => (u > 0.7 ? [0.98, 0.8, 0.52] : [0.42, 0.22, 0.36]),
+        M,
+        { off: 0, max: 7 },
+      );
+    }
+    return o;
+  },
+  hydra(M, b = 1) {
+    const o = [],
+      N = 96;
+    for (let i = 0; i < N; i++) {
+      const y = 1 - (1.62 * (i + 0.5)) / N,
+        r = Math.sqrt(1 - y * y),
+        a = i * 2.399963,
+        d = [r * Math.cos(a), y * 0.86, r * Math.sin(a)],
+        q = place(
+          d,
+          1,
+          d.map((x) => x * 0.98),
+          i * 1.7,
+        ),
+        t = rr(0, 1),
+        pal = [
+          mv([0.1, 0.1, 0.42], [0.34, 0.08, 0.44], t),
+          mv([0.32, 0.44, 0.98], [0.72, 0.36, 0.94], t),
+          mv([0.76, 0.86, 1], [0.96, 0.8, 1], t),
+        ],
+        MM = { s: M.s, v: (x) => M.v(q.v(x)), p: (x) => M.p(q.p(x)) };
+      for (let k = 0; k < 4; k++)
+        petal(
+          o,
+          MM,
+          k * 1.5708,
+          0.02,
+          0,
+          0.235,
+          1.22,
+          0.2,
+          0.115,
+          wide,
+          (u) => grad(pal, 0.25 + u * 0.8),
+          4,
+          0.042,
+          0,
+          0.1,
+          6,
+        );
+      strand(
+        o,
+        (u) => [(u - 0.5) * 0.09, 0.03, 0],
+        () => [0, 0, 1],
+        0.05,
+        () => [1, 0.95, 0.72],
+        MM,
+        { off: 0, max: 6 },
+      );
+    }
+    return o;
+  },
+});
+var bloom5 = (o, M) => {
+  for (let k = 0; k < 5; k++) {
+    const phi = k * 1.2566,
+      S = (u, v) => {
+        const w =
+            0.5 *
+            Math.pow(
+              Math.sin(Math.PI * Math.min(1, u * 0.74 + 0.1)),
+              0.62,
+            ),
+          r =
+            0.05 +
+            u *
+              (1 -
+                0.2 *
+                  (1 - Math.min(1, Math.abs(v) * 2.2)) *
+                  Math.max(0, u - 0.7) *
+                  3.3);
+        return [
+          r * Math.cos(phi) - Math.sin(phi) * v * w,
+          0.06 + 0.22 * u * u + v * v * 0.1,
+          r * Math.sin(phi) + Math.cos(phi) * v * w,
+        ];
+      };
+    surf(
+      o,
+      S,
+      "u",
+      [-0.8, -0.4, 0, 0.4, 0.8],
+      0.088,
+      (u) =>
+        grad(
+          [
+            [0.95, 0.24, 0.48],
+            [1, 0.52, 0.7],
+            [1, 0.74, 0.84],
+          ],
+          u,
+        ),
+      M,
+      { n: 8, max: 5 },
+    );
+    surf(o, S, "v", [0.93], 0.092, () => [1, 0.82, 0.89], M, {
+      n: 12,
+      max: 5,
+    });
+  }
+  for (let k = 0; k < 6; k++) {
+    const a = k * 1.0472 + 0.4,
+      c = (u) => [
+        (0.03 + 0.3 * u) * Math.cos(a),
+        0.14 + 0.26 * u,
+        (0.03 + 0.3 * u) * Math.sin(a),
+      ];
+    strand(
+      o,
+      c,
+      () => [-Math.sin(a), 0, Math.cos(a)],
+      0.075,
+      (u) => (u > 0.6 ? [1, 0.82, 0.4] : [0.92, 0.26, 0.48]),
+      M,
+      { off: 0, max: 5 },
+    );
+  }
+};
+var BARK = [0.5, 0.3, 0.32];
+var sakura = () => {
+  const o = [],
+    B = [
+      [
+        [-1.25, -2.5, -0.3],
+        [-0.9, -1.2, 0],
+        [-0.5, 0.1, 0.1],
+        [1.15, 1.05, 0],
+      ],
+      [
+        [-0.72, -0.62, 0.05],
+        [-0.95, 0.15, 0.1],
+        [-1, 0.8, 0.1],
+        [-0.72, 1.45, 0],
+      ],
+      [
+        [-0.15, 0.18, 0.08],
+        [0.1, 0.75, 0.2],
+        [0.25, 1.1, 0.1],
+        [0.12, 1.7, 0],
+      ],
+      [
+        [-0.42, -0.12, 0.08],
+        [0.2, -0.3, 0.3],
+        [0.75, -0.25, 0.3],
+        [1.2, 0.1, 0.2],
+      ],
+    ];
+  B.forEach((P, i) =>
+    stem(o, P, i ? 0.03 : 0.06, i ? 3 : 7, 0.042, BARK),
+  );
+  let q = 0;
+  B.forEach((P, b) => {
+    const n = [7, 4, 4, 5][b];
+    for (let i = 0; i < n; i++) {
+      const t = b
+          ? 0.22 + (0.78 * (i + 0.5)) / n
+          : 0.42 + (0.58 * (i + 0.5)) / n,
+        c = bz(P, t),
+        a = q++ * 2.4,
+        s = rr(0.3, 0.38);
+      bloom5(
+        o,
+        place(
+          [Math.cos(a) * 0.55, 0.35 + 0.3 * Math.sin(a), 0.95],
+          s,
+          add(c, [
+            Math.cos(a) * 0.13,
+            Math.sin(a) * 0.13,
+            0.1 + (q % 3) * 0.09,
+          ]),
+          a,
+        ),
+      );
+    }
+  });
+  for (let i = 0; i < 9; i++) {
+    const c = [rr(-1.1, 1.2), rr(-2, -0.7), rr(-0.3, 0.5)],
+      a = rr(0, 6);
+    surf(
+      o,
+      (u, v) => [
+        c[0] + (u - 0.5) * 0.2 * Math.cos(a) - v * 0.05 * Math.sin(a),
+        c[1] + (u - 0.5) * 0.2 * Math.sin(a) + v * 0.05 * Math.cos(a),
+        c[2] + v * v * 0.04,
+      ],
+      "u",
+      rng(-1, 1, 3),
+      0.036,
+      () => [1, 0.76, 0.86],
+      null,
+      { n: 6 },
+    );
+  }
+  return o;
+};
+var orch = (o, M) => {
+  const sep = (u) =>
+      Math.pow(Math.sin(Math.PI * Math.min(1, u * 0.86 + 0.08)), 0.7),
+    C = (u) =>
+      grad(
+        [
+          [0.82, 0.14, 0.5],
+          [1, 0.52, 0.78],
+          [1, 0.84, 0.93],
+          [1, 0.97, 1],
+        ],
+        u * 1.12,
+      ),
+    pt = (phi, L, w, y, f = sep) => {
+      const S = (u, v) => {
+        const W2 = w * f(u),
+          r = 0.05 + L * u;
+        return [
+          r * Math.cos(phi) - Math.sin(phi) * v * W2,
+          y + 0.14 * Math.sin(u * 2.4) - v * v * 0.1 * W2,
+          r * Math.sin(phi) + Math.cos(phi) * v * W2,
+        ];
+      };
+      surf(
+        o,
+        S,
+        "v",
+        rng(0.22, 0.9, 7),
+        0.074,
+        (u) => C(u * 0.94),
+        M,
+        { n: 14, max: 7 },
+      );
+      rim(o, S, 0.074, () => [1, 0.95, 0.98], M);
+    };
+  for (const a of [-1.5708, 0.62, 2.52]) pt(a, 1, 0.36, -0.05);
+  for (const a of [-0.3, 3.44]) pt(a, 1.08, 0.66, 0.04, wide);
+  for (const [phi, L, w] of [
+    [1.5708, 0.5, 0.22],
+    [0.95, 0.34, 0.15],
+    [2.19, 0.34, 0.15],
+  ]) {
+    const S = (u, v) => [
+      (0.03 + L * u) * Math.cos(phi) -
+        Math.sin(phi) * v * w * Math.sin(Math.PI * (0.15 + 0.75 * u)),
+      0.14 + 0.3 * Math.sin(u * 2.6),
+      (0.03 + L * u) * Math.sin(phi) +
+        Math.cos(phi) * v * w * Math.sin(Math.PI * (0.15 + 0.75 * u)),
+    ];
+    surf(
+      o,
+      S,
+      "u",
+      rng(-1, 1, 4),
+      0.066,
+      (u) =>
+        grad(
+          [
+            [1, 0.8, 0.3],
+            [0.96, 0.1, 0.42],
+            [0.72, 0.02, 0.32],
+          ],
+          u,
+        ),
+      M,
+      { n: 8, max: 6 },
+    );
+  }
+};
+var orchid = () => {
+  const o = [],
+    P = [
+      [-0.75, -3.3, -0.2],
+      [-1.15, -0.6, 0],
+      [-0.75, 1.75, 0.1],
+      [1.15, 0.95, 0.15],
+    ];
+  stem(o, P, 0.036, 4, 0.042);
+  [
+    [0.5, 0.6],
+    [0.66, 0.6],
+    [0.8, 0.55],
+    [0.91, 0.47],
+    [1, 0.36],
+  ].forEach(([t, s], i) => {
+    const c = bz(P, t),
+      d = add(c, [
+        [-0.28, 0.42, 0.1, 0.34, 0.3][i],
+        [-0.1, 0.16, -0.42, 0.05, -0.38][i],
+        0.26,
+      ]);
+    strand(
+      o,
+      (u) => mv(c, d, u),
+      () => [0, 0, 1],
+      0.036,
+      () => SG,
+      null,
+      { off: 0 },
+    );
+    orch(o, place([i % 2 ? 0.3 : -0.22, 0.1, 1], s, d, 0));
+  });
+  for (const [x, y, z, L] of [
+    [1, 0.18, 0.3, 1.35],
+    [-1, 0.12, 0.35, 1.2],
+    [0.5, 0.5, 0.6, 1],
+  ])
+    leaf(o, [-0.72, -2.35, 0], [x, y, z], L, 0.042);
+  return o;
+};
+var bz = (P, s) =>
+  [0, 1, 2].map(
+    (i) =>
+      (1 - s) ** 3 * P[0][i] +
+      3 * (1 - s) ** 2 * s * P[1][i] +
+      3 * (1 - s) * s * s * P[2][i] +
+      s ** 3 * P[3][i],
+  );
+var stem = (o, P, r, rows, h, col = SG) => {
+  for (let k = 0; k < rows; k++) {
+    const a0 = (k * 6.2832) / rows;
+    strand(
+      o,
+      (s) => {
+        const c = bz(P, s),
+          t = norm(
+            add(
+              bz(P, Math.min(1, s + 0.01)),
+              bz(P, Math.max(0, s - 0.01)),
+              -1,
+            ),
+          ),
+          a = norm(cross(t, [1, 0, 0.01])),
+          b = cross(t, a),
+          g = a0 + s * 5;
+        return add(add(c, a, r * Math.cos(g)), b, r * Math.sin(g));
+      },
+      (s) => [Math.cos(a0 + s * 5), 0.2, Math.sin(a0 + s * 5)],
+      h,
+      () => {
+        const q = rr(0.75, 1.1);
+        return col.map((x) => x * q);
+      },
+    );
+  }
+};
+var leaf = (o, base, dir, L, h = 0.036) => {
+  const rn = (k) => {
+      const x =
+        Math.sin(
+          base[0] * 37.1 +
+            dir[0] * 91.7 +
+            dir[1] * 53.3 +
+            L * 17.9 +
+            k * 12.9898,
+        ) * 43758.5453;
+      return x - Math.floor(x);
+    },
+    rs = (k) => rn(k) * 2 - 1;
+  const d = norm(dir),
+    sd = norm(cross(d, [0, 1, 0])),
+    up = cross(sd, d),
+    ph2 = rn(1) * 6.28,
+    as = 0.16 * rs(2),
+    bend = 0.2 * rs(3),
+    tw = 0.38 * rs(4) + 0.1,
+    dr = 0.3 + 0.26 * rn(5),
+    fold = 0.3 + 0.25 * rn(6),
+    wd = 0.32 + 0.05 * rn(7);
+  const S = (u, v) => {
+    const a = tw * u,
+      c = Math.cos(a),
+      n = Math.sin(a),
+      A = [0, 1, 2].map((i) => sd[i] * c + up[i] * n),
+      B = [0, 1, 2].map((i) => up[i] * c - sd[i] * n),
+      q = Math.abs(v),
+      pr2 = Math.pow(
+        Math.sin(
+          Math.PI * Math.pow(Math.min(1, u * 0.97 + 0.02), 0.74),
+        ),
+        0.86,
+      ),
+      w =
+        L *
+        wd *
+        pr2 *
+        (1 + (v > 0 ? as : -as)) *
+        (1 +
+          q *
+            q *
+            (0.045 * Math.sin(u * 15 + ph2 + (v > 0 ? 0 : 1.7)) +
+              0.018 * Math.sin(u * 31 + ph2 * 2)));
+    let p = add(base, d, u * L);
+    p = add(p, sd, bend * u * u * L);
+    p = add(p, up, (0.13 * Math.sin(Math.PI * u) - dr * u * u) * L);
+    p = add(p, A, v * w);
+    return add(
+      p,
+      B,
+      q * w * fold +
+        q * q * w * 0.15 * Math.sin(u * 11 + ph2 + (v > 0 ? 0 : 2.2)),
+    );
+  };
+  const sid = (u, v) =>
+      norm(
+        add(
+          S(Math.min(1, u + 0.015), v),
+          S(Math.max(0, u - 0.015), v),
+          -1,
+        ),
+      ),
+    tone = (u, k) => {
+      const t = 0.76 + 0.42 * u,
+        m = 0.1 * Math.sin(u * 9 + ph2);
+      return [
+        SG[0] * k * (t + m * 0.6 + 0.06 * u),
+        SG[1] * k * t,
+        SG[2] * k * (t - m * 0.4),
+      ];
+    };
+  const cr = (u, v) =>
+    norm(
+      add(
+        S(u, Math.min(1, v + 0.05)),
+        S(u, Math.max(-1, v - 0.05)),
+        -1,
+      ),
+    ).map((z) => -z);
+  strand(
+    o,
+    (u) => S(u * 0.98, 0),
+    (u) => cr(u, 0),
+    h * 1.05,
+    (u) => tone(u, 1.34),
+    null,
+    { off: 0, n: 22 },
+  );
+  strand(
+    o,
+    (u) => S(u * 0.9, 0.035),
+    (u) => cr(u, 0.03),
+    h * 0.9,
+    (u) => tone(u, 1.05),
+    null,
+    { off: 0.02, n: 22 },
+  );
+  for (const g of [1, -1]) {
+    strand(
+      o,
+      (u) => S(0.02 + u * 0.97, g),
+      (u) => cr(u, g * 0.95),
+      h * 0.92,
+      (u) => tone(u, 1.22),
+      null,
+      { off: 0, n: 60, max: 4.6 },
+    );
+    const m = 23;
+    for (let i = 0; i < m; i++) {
+      const big = i % 2 == 0,
+        u0 =
+          5e-3 +
+          (0.84 * (i + 0.35 * rs(10 + i + (g > 0 ? 0 : 40)))) / m,
+        rh =
+          (0.27 - 0.13 * u0) *
+          (1 + 0.22 * rs(80 + i + (g > 0 ? 0 : 40))),
+        e = (big ? 0.95 : 0.84) + 0.04 * rs(120 + i);
+      strand(
+        o,
+        (t) =>
+          S(
+            Math.min(
+              0.985,
+              Math.max(0.01, u0 + rh * Math.pow(t, 0.82)),
+            ),
+            g * (0.05 + (e - 0.05) * t),
+          ),
+        (t) =>
+          sid(
+            Math.min(0.98, Math.max(0.02, u0 + rh * t)),
+            g * t * 0.9,
+          ),
+        h * (big ? 0.88 : 0.76),
+        (t) =>
+          tone(
+            Math.min(1, u0 + rh * t),
+            (big ? 1.08 : 0.74) * (0.88 + 0.24 * t),
+          ),
+        null,
+        { off: big ? 0 : 0.1, n: 14, max: big ? 99 : 7 },
+      );
+    }
+  }
+};
+var AX = [0, Math.cos(0.82), Math.sin(0.82)];
+var plant = (kind, ax = AX, b = 1, off = [0, 0, 0], sc = 1) => {
+  const o = FL[kind](place(ax, sc, off), b),
+    P = [
+      add(off, ax, kind == "sun" ? -0.4 : -0.08),
+      add(off, ax, kind == "sun" ? -1.2 : -0.95),
+      [0.12, -1.6, -0.5],
+      [-0.12, -4.2, -0.25],
+    ];
+  stem(o, P, 0.066, 6, 0.044);
+  leaf(o, bz(P, 0.42), [0.95, 0.3, 0.35], 1.25);
+  leaf(o, bz(P, 0.52), [-0.95, 0.22, 0.45], 1.35);
+  leaf(o, bz(P, 0.72), [0.8, 0.25, 0.6], 1);
+  return o;
+};
+var bouquet = (hd0, pals0) => {
+  const o = [],
+    K2 = [0, -1.55, 0],
+    hd = hd0 || [
+      ["rose", 0, 0.3, 0.62, 0.56],
+      ["mum", -0.74, 0.34, 0.36, 0.46],
+      ["tulip", 0.76, 0.42, 0.34, 0.48],
+      ["sun", -0.42, 1, 0.1, 0.46],
+      ["lily", 0.4, 1.02, 0.12, 0.48],
+      ["rose", -1.1, -0.22, 0.22, 0.42],
+      ["mum", 1.12, -0.16, 0.24, 0.42],
+      ["rose", 0.56, -0.36, 0.62, 0.44],
+      ["tulip", -0.52, -0.34, 0.62, 0.42],
+    ];
+  const pals = [
+    [
+      [0.1, 0, 0.02],
+      [0.42, 0, 0.08],
+      [0.95, 0.07, 0.2],
+      [1, 0.7, 0.72],
+    ],
+    [
+      [0.25, 0.1, 0.08],
+      [0.75, 0.38, 0.32],
+      [1, 0.74, 0.64],
+      [1, 0.94, 0.88],
+    ],
+    [
+      [0.18, 0, 0.12],
+      [0.55, 0.08, 0.35],
+      [0.92, 0.38, 0.66],
+      [1, 0.82, 0.92],
+    ],
+  ];
+  if (pals0) pals.splice(0, 3, ...pals0);
+  let ri = 0;
+  for (const [k, x, y, z, s] of hd) {
+    const c = [x, y, z],
+      ax = norm([
+        x * 0.75,
+        k == "tulip" ? 1.2 : 0.55 + y * 0.35,
+        k == "tulip" ? 0.35 : 0.85,
+      ]),
+      M = place(ax, s, c, x * 3);
+    const a =
+      k == "rose"
+        ? FL.rose(M, 1, pals[ri++ % pals.length], 0.75)
+        : k == "mum"
+          ? FL.mum(M, 1, 95, void 0, 1.35)
+          : FL[k](M);
+    o.push(...a);
+    stem(
+      o,
+      [
+        add(c, ax, -0.05 * s),
+        add(c, ax, -0.6),
+        [x * 0.25, -1, z * 0.3],
+        K2,
+      ],
+      0.03,
+      2,
+      0.04,
+    );
+  }
+  for (const [x, y, z, dx, dy] of [
+    [-1, 0.35, -0.1, -1, 0.55],
+    [1.05, 0.45, -0.1, 1, 0.6],
+    [0, 1.3, -0.2, 0.1, 1],
+    [-1.1, -0.6, 0.1, -1, -0.1],
+    [1.1, -0.6, 0.1, 1, -0.1],
+    [0.1, -0.62, 0.7, 0.1, -0.2],
+  ])
+    leaf(o, [x * 0.75, y * 0.8, z], [dx, dy, 0.35], 0.85, 0.042);
+  for (let i = 0; i < 13; i++) {
+    const a = i * 2.4,
+      r = 0.1 + 0.05 * (i % 3);
+    stem(
+      o,
+      [
+        add(K2, [Math.cos(a) * 0.05, 0, Math.sin(a) * 0.05]),
+        [Math.cos(a) * r * 0.6, -1.8, Math.sin(a) * r * 0.6],
+        [Math.cos(a) * r * 1.6, -2.2, Math.sin(a) * r * 1.6],
+        [Math.cos(a) * r * 3, -2.75, Math.sin(a) * r * 3],
+      ],
+      0.022,
+      2,
+      0.04,
+    );
+  }
+  for (let y = -1.68; y < -1.4; y += 0.036)
+    strand(
+      o,
+      (t) => [
+        (0.17 + (y + 1.55) ** 2 * 2) * Math.cos(t * 6.2832 + y * 20),
+        y,
+        (0.17 + (y + 1.55) ** 2 * 2) * Math.sin(t * 6.2832 + y * 20),
+      ],
+      () => [0, 1, 0],
+      0.038,
+      () => [1, 0.55, 0.7],
+      null,
+      { off: 0, max: 6 },
+    );
+  for (const s of [-1, 1]) {
+    const S = (u, v) => [
+      s * (0.12 + 0.62 * Math.sin(u * Math.PI) * 0.9 * (1 - 0.2 * u)),
+      -1.53 + 0.3 * Math.sin(u * 2 * Math.PI) * 0.9 + v * 0.03,
+      0.2 + v * 0.09 + 0.05 * Math.sin(u * 6),
+    ];
+    surf(o, S, "u", rng(-1, 1, 5), 0.04, () => [1, 0.6, 0.74], null);
+    const Q2 = (u, v) => [
+      s * (0.08 + 0.36 * u) + v * 0.05,
+      -1.6 - 0.85 * u,
+      0.22 + 0.06 * Math.sin(u * 7),
+    ];
+    surf(
+      o,
+      Q2,
+      "u",
+      rng(-1, 1, 4),
+      0.04,
+      () => [0.98, 0.48, 0.64],
+      null,
+    );
+  }
+  return o;
+};
+var PW = 2.5;
+var PH = 3.1;
+var PY = -0.12;
+var portrait = () => {
+  const o = [],
+    h = 0.0185;
+  for (let y = PH / 2; y > -PH / 2; y -= h * 1.02) {
+    let x = -PW / 2 - R() * 0.1;
+    while (x < PW / 2) {
+      const f = pick(),
+        w = h * f.as;
+      o.push({
+        p: [x + w / 2, y + PY, 0],
+        T: [1, 0, 0],
+        N: [0, 0, 1],
+        c: [0, 0, 0],
+        h: h * 1.3,
+        f,
+      });
+      x += w + h * 0.18;
+    }
+  }
+  return o;
+};
+var VS = `#version 300 es
+precision highp float;uniform mat4 V,P;uniform float t,time,wild,pa,pb;uniform vec2 gather;uniform vec4 G[40],O[40];uniform vec3 core;uniform vec4 B0,B1;uniform float clipY;
+vec3 rod(vec3 v,vec3 k,float a){float c=cos(a),s=sin(a);return v*c+cross(k,v)*s+k*dot(k,v)*(1.-c);}
+layout(location=0)in vec2 q;layout(location=1)in vec4 rnd;
+layout(location=2)in vec4 a0;layout(location=3)in vec4 a1;layout(location=4)in vec4 a2;layout(location=5)in vec4 a3;
+layout(location=6)in vec4 b0;layout(location=7)in vec4 b1;layout(location=8)in vec4 b2;layout(location=9)in vec4 b3;
+out vec2 uv,lp;out vec3 col;out float d,al,pm;
+void main(){float k=clamp((t*(1.+wild*.55)-rnd.x*.55*wild),0.,1.);k=k*k*(3.-2.*k);
+ vec3 p=mix(a0.xyz,b0.xyz,k),T=normalize(mix(a1.xyz,b1.xyz,k)+1e-4),N=normalize(mix(a2.xyz,b2.xyz,k)+1e-4);
+ float s=mix(a0.w,b0.w,k),e=sin(k*3.14159)*wild,an=rnd.y*6.283;
+ int si=int(b3.w+.5);vec4 g0=G[si],o0=O[si];float bg=g0.w,cr=cos(o0.w),sr=sin(o0.w);
+ vec3 bc=vec3(0),bx=vec3(0,1,0);float bl=1.;if(si==0){bc=B0.xyz;bx=B1.xyz;bl=mix(1.,B0.w,smoothstep(.05,.95,k));}else if(si<21){bc=g0.xyz;bx=o0.xyz;bl=o0.w;}
+ if(bl<.999){vec3 L=p-bc;float r=length(L)+1e-5,th=acos(clamp(dot(L/r,bx),-1.,1.));float w=si>0?1.:B1.w>.5?step(b3.y*.9,b3.x):(1.-smoothstep(1.9,2.5,th))*(1.-smoothstep(1.9,2.4,r));float b=clamp(bl*1.45-.45*min(1.,th/1.6),0.,1.);b=b*b*(3.-2.*b);float da=-th*(1.-mix(.16,1.,b))*w;vec3 ax=cross(bx,L);if(length(ax)>1e-4){ax=normalize(ax);p=bc+rod(L,ax,da)*mix(1.,mix(.80,1.,b),w);T=rod(T,ax,da);N=rod(N,ax,da);}s*=mix(1.,mix(.72,1.,b),w);if(si==0)p-=bx*B1.w*.34*(1.-b)*w;}
+ if(si>0){vec3 L=(p-g0.xyz)*bg;if(si>35){mat3 qq=mat3(cr,0.,-sr,0.,1.,0.,sr,0.,cr);L=qq*L;T=qq*T;N=qq*N;}else if(si>23){mat3 q1=mat3(cr,0.,-sr,0.,1.,0.,sr,0.,cr),q2=mat3(1.,0.,0.,0.,cr,sr,0.,-sr,cr),qq=q1*q2;L=qq*L;T=qq*T;N=qq*N;}p=g0.xyz+L+(si<21?vec3(0):o0.xyz);s*=bg<.02?0.:mix(.45,1.,min(bg,1.));if(si>35)s*=(1.-smoothstep(1.25,1.8,bg))*smoothstep(.40,.95,bg);}
+ if(si>20&&si<36&&p.y<clipY)s=0.;
+ p+=vec3(cos(an+k*3.),rnd.z*1.6-.8,sin(an+k*3.))*e*(.35+rnd.z*.75);T=normalize(T+vec3(cos(an),.3*sin(an*3.),sin(an))*e*.9);
+ float g=clamp((time-gather.x-rnd.x*gather.y*.6)/(gather.y*.4+.01),0.,1.);g=1.-pow(1.-g,3.);
+ vec3 far=vec3(cos(an)*(1.6+3.*rnd.z),rnd.w*7.-3.6,sin(an)*(1.4+2.4*rnd.z)-.6)+vec3(sin(time*.4+an*3.),cos(time*.33+an*5.),0)*.2;
+ vec3 T0=normalize(vec3(cos(an*7.),.25*sin(an*5.),.5*sin(an*7.)));p=mix(far,p,g);p.xz+=vec2(cos(an+g*4.),sin(an+g*4.))*g*(1.-g)*1.1;T=normalize(mix(T0,T,g)+1e-4);s=mix(.055+.03*rnd.w,s,g);
+ vec4 I=k<.5?vec4(a1.w,a2.w,a3.xy):vec4(b1.w,b2.w,b3.xy);
+ mat3 M=mat3(V);vec3 E=(V*vec4(p,1)).xyz,tv=M*T,nv=M*N;if(dot(nv,E)>0.)nv=-nv;vec3 sv=cross(nv,tv);sv=length(sv)<.02?vec3(0,1,0):normalize(sv);if(tv.x<0.){tv=-tv;sv=-sv;}
+ if(si>35)s*=smoothstep(.16,.46,abs(nv.z));
+ vec3 of=T*q.x*.5*I.y*s;lp=p.xy+vec2(q.x*.5*I.y*s,q.y*.5*s);
+ E+=tv*q.x*.5*I.y*s+sv*q.y*.5*s;
+ uv=vec2(q.x*.5+.5,.5-q.y*.5)*vec2(I.y*64./2048.,64./2048.)+vec2(floor(I.x)*.25,fract(I.x));
+ col=mix(a3.rgb,b3.rgb,k);if(si>0&&si<21)col=mix(core,col,smoothstep(.25,1.,bg));col*=(1.+.30*max(0.,dot(nv,normalize(vec3(-.4,.55,.8)))));col=mix(mix(vec3(1.,.35,.58),vec3(1.,.85,.9),rnd.w)*.75,col,g);
+ pm=mix(pa,pb,smoothstep(.55,1.,k))*g;al=smoothstep(0.,.5,time+1.-rnd.x*.8);d=-E.z;gl_Position=P*vec4(E,1);if(s<.004)gl_Position=vec4(9,9,9,1);}`;
+var FS = `#version 300 es
+precision highp float;in vec2 uv,lp;in vec3 col;in float d,al,pm;uniform sampler2D tex,face;uniform float D,fogk,flash;out vec4 o;
+void main(){float a=texture(tex,uv,-.8).r*1.75*al;if(a<.12&&pm<.02)discard;vec3 c=mix(col,vec3(0),clamp((d-D+.55)*fogk,0.,.80));
+ vec2 f=vec2(lp.x/2.5+.5,.5-(lp.y+.12)/3.1);vec3 g=texture(face,f).rgb;if(f.x<0.||f.x>1.||f.y<0.||f.y>1.)g=vec3(0);float A=min(a,1.);c=mix(c,g*(.50+.72*A),pm);c*=1.+flash;if(max(c.r,max(c.g,c.b))<.02)discard;o=vec4(c,mix(A,1.,pm));}`;
+var pr = gl.createProgram();
+for (const [t, s] of [
+  [gl.VERTEX_SHADER, VS],
+  [gl.FRAGMENT_SHADER, FS],
+]) {
+  const h = gl.createShader(t);
+  gl.shaderSource(h, s);
+  gl.compileShader(h);
+  if (!gl.getShaderParameter(h, gl.COMPILE_STATUS))
+    throw Error(gl.getShaderInfoLog(h));
+  gl.attachShader(pr, h);
+}
+gl.linkProgram(pr);
+var UL = {};
+var U = (n) =>
+  n in UL ? UL[n] : (UL[n] = gl.getUniformLocation(pr, n));
+var atlas = (own) => {
+  const mk = (w, h) => {
+    const a2 = document.createElement("canvas");
+    a2.width = w;
+    a2.height = h;
+    const x2 = a2.getContext("2d", { willReadFrequently: w < 200 });
+    x2.fillStyle = "#000";
+    x2.fillRect(0, 0, w, h);
+    x2.fillStyle = x2.strokeStyle = "#fff";
+    x2.lineWidth = 3.2;
+    x2.font =
+      window.AF ||
+      '400 92px Mazzard,system-ui,-apple-system,"Noto Sans","Apple Color Emoji",sans-serif';
+    x2.textBaseline = "middle";
+    return [a2, x2];
+  };
+  const [, lx] = mk(128, 128);
+  const look = (t) => {
+      lx.fillStyle = "#000";
+      lx.fillRect(0, 0, 128, 128);
+      lx.fillStyle = "#fff";
+      lx.fillText(t, 8, 64);
+      return lx.getImageData(0, 0, 128, 128).data.join();
+    },
+    b1 = look(""),
+    b2 = look("͸"),
+    ok = (t) => {
+      const g = look([...t][0]);
+      return g != b1 && g != b2;
+    };
+  let main = (own || []).filter(ok);
+  const mine = main.length > 0;
+  if (!mine) main = LOVE.filter(ok).slice(0, 100);
+  window.MAIN = main;
+  const ny = mine ? [] : NYW,
+    short = mine
+      ? [
+          ...new Set(
+            main
+              .flatMap((t) => t.split(/\s+/))
+              .map((t) => t.replace(/[.,!?:;«»"()]/g, ""))
+              .filter((t) => t.length > 2 && t.length < 9),
+          ),
+        ].slice(0, 40)
+      : [];
+  const XT = window.LETTER || [];
+  const all = [...main, ...ny, ...short].slice(0, 128 - XT.length);
+  const nA = all.length;
+  all.push(...XT);
+  const [a, x] = mk(AW, AW);
+  ph = all.map((t, i) => {
+    const c = i >> 5,
+      y = (i % 32) * RH;
+    x.fillText(t, c * CW + 8, y + 64, CW - 24);
+    x.strokeText(t, c * CW + 8, y + 64, CW - 24);
+    return {
+      y: y / AW + c,
+      as: Math.min(CW, x.measureText(t).width + 16) / RH,
+    };
+  });
+  const A = main.length,
+    B = A + ny.length;
+  SETS = {
+    love: ph.slice(0, A),
+    ny: mine ? ph.slice(0, A) : ph.slice(A, B),
+    few: ph.slice(B, nA),
+  };
+  window.XP = ph.slice(nA);
+  const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096;
+  if (maxTex < AW) {
+    const sc = maxTex / AW;
+    const tmp = document.createElement("canvas");
+    tmp.width = maxTex;
+    tmp.height = maxTex;
+    tmp.getContext("2d").drawImage(a, 0, 0, maxTex, maxTex);
+    tex(tmp, 0);
+  } else {
+    tex(a, 0);
+  }
+};
+var tex = (a, u) => {
+  gl.activeTexture(gl.TEXTURE0 + u);
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.texImage2D(
+    gl.TEXTURE_2D,
+    0,
+    gl.RGBA,
+    gl.RGBA,
+    gl.UNSIGNED_BYTE,
+    a,
+  );
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(
+    gl.TEXTURE_2D,
+    gl.TEXTURE_MIN_FILTER,
+    gl.LINEAR_MIPMAP_LINEAR,
+  );
+  gl.texParameteri(
+    gl.TEXTURE_2D,
+    gl.TEXTURE_WRAP_S,
+    gl.CLAMP_TO_EDGE,
+  );
+  gl.texParameteri(
+    gl.TEXTURE_2D,
+    gl.TEXTURE_WRAP_T,
+    gl.CLAMP_TO_EDGE,
+  );
+};
+var perm = [...Array(W)].map((_, i) => i);
+for (let i = W - 1; i > 0; i--) {
+  const j = (R() * (i + 1)) | 0;
+  [perm[i], perm[j]] = [perm[j], perm[i]];
+}
+var SH = {};
+var info = {};
+var VA;
+var Q;
+var RB;
+var shape = (name, list) => {
+  const n = list.length,
+    d = new Float32Array(W * 16);
+  info[name] = n;
+  for (let i = 0; i < W; i++) {
+    const s = n > W ? list[Math.floor((i * n) / W)] : list[i % n],
+      k = perm[i] * 16;
+    d.set(
+      [
+        ...s.p,
+        i < n ? s.h : 0,
+        ...s.T,
+        s.f.y,
+        ...s.N,
+        s.f.as,
+        ...s.c,
+        s.g || 0,
+      ],
+      k,
+    );
+  }
+  const b = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, b);
+  gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW);
+  SH[name] = b;
+};
+var glinit = () => {
+  VA = gl.createVertexArray();
+  gl.bindVertexArray(VA);
+  Q = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, Q);
+  gl.bufferData(
+    gl.ARRAY_BUFFER,
+    new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
+    gl.STATIC_DRAW,
+  );
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  RB = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, RB);
+  gl.bufferData(
+    gl.ARRAY_BUFFER,
+    new Float32Array(W * 4).map(R),
+    gl.STATIC_DRAW,
+  );
+  gl.enableVertexAttribArray(1);
+  gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0);
+  gl.vertexAttribDivisor(1, 1);
+};
+var draw = (time, s) => {
+  const w = cv.width,
+    h = cv.height,
+    asp = w / h,
+    f = 1 / Math.tan(0.33),
+    D = Math.max((1.66 * f) / asp, 2.75 * f) * s.zoom,
+    n = 0.05,
+    z = 60,
+    P = [
+      f / asp,
+      0,
+      0,
+      0,
+      0,
+      f,
+      0,
+      0,
+      0,
+      0,
+      (z + n) / (n - z),
+      -1,
+      0,
+      0,
+      (2 * z * n) / (n - z),
+      0,
+    ];
+  const cy = Math.cos(s.yaw),
+    sy = Math.sin(s.yaw),
+    cx = Math.cos(s.pitch),
+    sx = Math.sin(s.pitch),
+    V = [
+      cy,
+      sx * sy,
+      -cx * sy,
+      0,
+      0,
+      cx,
+      sx,
+      0,
+      sy,
+      -sx * cy,
+      cx * cy,
+      0,
+      (((s.cx || 0) * D) / f) * asp,
+      ((s.cy ?? 0.36) * D) / f,
+      -D,
+      1,
+    ];
+  gl.viewport(0, 0, w, h);
+  gl.clearColor(0, 0, 0, 1);
+  if (!s.keep) gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST);
+  gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+  gl.useProgram(pr);
+  gl.bindVertexArray(VA);
+  for (const [nm, o] of [
+    [s.a, 2],
+    [s.b || s.a, 6],
+  ]) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, SH[nm]);
+    for (let i = 0; i < 4; i++) {
+      gl.enableVertexAttribArray(o + i);
+      gl.vertexAttribPointer(o + i, 4, gl.FLOAT, false, 64, i * 16);
+      gl.vertexAttribDivisor(o + i, 1);
+    }
+  }
+  gl.uniformMatrix4fv(U("V"), false, V);
+  gl.uniformMatrix4fv(U("P"), false, P);
+  gl.uniform4fv(U("G[0]"), s.G);
+  gl.uniform4fv(U("O[0]"), s.O);
+  gl.uniform3fv(U("core"), s.core);
+  gl.uniform4fv(U("B0"), s.B0 || [0, 0, 0, 1]);
+  gl.uniform4fv(U("B1"), s.B1 || [0, 1, 0, 0]);
+  gl.uniform1f(U("clipY"), s.clipY ?? -99);
+  gl.uniform1i(U("tex"), 0);
+  gl.uniform1i(U("face"), 1);
+  gl.uniform2fv(U("gather"), s.gather || [-9, 1]);
+  for (const [k, v] of Object.entries({
+    t: s.b ? s.t : 0,
+    time,
+    wild: s.wild || 0,
+    pa: s.a == "face" ? 1 : 0,
+    pb: (s.b || s.a) == "face" ? 1 : 0,
+    D,
+    fogk: s.fog ?? 0.33,
+    flash: s.flash || 0,
+  }))
+    gl.uniform1f(U(k), v);
+  gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, s.count || W);
+};
+var GOLD = [
+  [0.55, 0.2, 0.04],
+  [1, 0.62, 0.18],
+  [1, 0.93, 0.75],
+];
+var PINK = [
+  [0.45, 0.02, 0.2],
+  [1, 0.3, 0.52],
+  [1, 0.86, 0.92],
+];
+var VIO = [
+  [0.22, 0.06, 0.42],
+  [0.62, 0.36, 0.95],
+  [0.93, 0.86, 1],
+];
+var tree = (o) => {
+  const N = 7;
+  for (let k = 0; k < N; k++) {
+    const t = k / (N - 1),
+      yt = -0.92 + 1.8 * t,
+      R0 = 1.22 * (1 - t) + 0.2,
+      H = 0.62 * (1 - t * 0.45),
+      n = Math.round(46 * (1 - t) + 14);
+    for (let q = 0; q < n; q++) {
+      const a = (q / n) * 6.2832 + k * 0.6,
+        l = rr(0.86, 1.04);
+      strand(
+        o,
+        (u) => {
+          const r = R0 * l * (0.1 + 0.9 * u),
+            y = yt + H * (0.55 - 0.95 * u + 0.28 * u * u * u);
+          return [r * Math.cos(a), y, r * Math.sin(a)];
+        },
+        () => [-Math.sin(a), 0, Math.cos(a)],
+        0.044,
+        (u) =>
+          grad(
+            [
+              [0.09, 0.14, 0.12],
+              [0.27, 0.4, 0.35],
+              [0.66, 0.78, 0.72],
+            ],
+            u * u,
+          ),
+        null,
+        { off: 0, n: 16, max: 11 },
+      );
+    }
+  }
+  for (let g = 0; g < 3; g++)
+    strand(
+      o,
+      (u) => {
+        const t = u,
+          a = t * 15 + g * 2.094,
+          r = (1.3 * (1 - t) + 0.1) * 0.96;
+        return [r * Math.cos(a), -1.1 + 2.1 * t, r * Math.sin(a)];
+      },
+      (u) => [0, 1, 0],
+      0.044,
+      () => [1, 0.74, 0.34],
+      null,
+      { off: 0, n: 260, max: 9 },
+    );
+  for (let i = 0; i < 54; i++) {
+    const t = (i + 0.5) / 54,
+      y = -1.12 + 1.95 * t,
+      R0 = 1.3 * (1 - t) + 0.13,
+      a = i * 2.4,
+      c = [
+        [1, 0.3, 0.52],
+        [1, 0.95, 0.97],
+        [1, 0.5, 0.68],
+      ][i % 3];
+    for (let j = 0; j < 5; j++)
+      strand(
+        o,
+        (u) => {
+          const b = u * 6.283,
+            r = 0.085 * Math.sin(((j + 0.6) / 5) * 3.14);
+          return [
+            R0 * Math.cos(a) + r * Math.cos(b),
+            y + 0.085 * Math.cos(((j + 0.6) / 5) * 3.14),
+            R0 * Math.sin(a) + r * Math.sin(b),
+          ];
+        },
+        () => [0, 1, 0],
+        0.036,
+        () => c,
+        null,
+        { off: 0, n: 12, max: 5 },
+      );
+  }
+  for (let i = 0; i < 5; i++)
+    for (let j = -3; j <= 3; j++) {
+      const a = i * 1.2566;
+      strand(
+        o,
+        (u) => {
+          const w = ((1 - u) * 0.075 * j) / 3;
+          return [
+            Math.sin(a) * 0.34 * u + Math.cos(a) * w,
+            1.36 + Math.cos(a) * 0.34 * u - Math.sin(a) * w,
+            0.05,
+          ];
+        },
+        () => [0, 0, 1],
+        0.034,
+        () => [1, 0.86, 0.52],
+        null,
+        { off: 0, n: 6, max: 7 },
+      );
+    }
+};
+var burst = (o, c, R0, cols, n) => {
+  const k = o.length;
+  for (let i = 0; i < n; i++) {
+    const y = 1 - (2 * (i + 0.5)) / n,
+      r = Math.sqrt(1 - y * y),
+      a = i * 2.399963,
+      d = [Math.cos(a) * r, y, Math.sin(a) * r],
+      L = R0 * rr(0.8, 1.08);
+    strand(
+      o,
+      (u) => {
+        const t = 0.1 + 0.9 * u;
+        return [
+          c[0] + d[0] * L * t,
+          c[1] + d[1] * L * t - 0.16 * R0 * t * t,
+          c[2] + d[2] * L * t * 0.8,
+        ];
+      },
+      () => [d[2] + 0.01, 0.2, -d[0]],
+      0.052,
+      (u) => grad(cols, u),
+      null,
+      { off: 0, n: 14, max: 9 },
+    );
+  }
+  for (let q = k; q < o.length; q++) o[q].o = c;
+};
+var fall = (l) =>
+  l.map((w) =>
+    w.o
+      ? {
+          ...w,
+          p: [
+            w.o[0] + (w.p[0] - w.o[0]) * 1.16,
+            w.o[1] + (w.p[1] - w.o[1]) * 1.1 - 0.34,
+            w.o[2] + (w.p[2] - w.o[2]) * 1.16,
+          ],
+          c: w.c.map((x) => x * 0.55),
+        }
+      : w,
+  );
+var fir = () => {
+  const o = [];
+  tree(o);
+  burst(o, [-1.02, 1.62, -1.5], 1.05, PINK, 120);
+  burst(o, [1.12, 1.4, -1.6], 0.95, VIO, 110);
+  burst(o, [-1.35, 0.45, -1.7], 0.75, GOLD, 80);
+  return o;
+};
+var point = (l) =>
+  l.map((w) =>
+    w.o
+      ? {
+          ...w,
+          p: w.o.map((c, i) => c + (w.p[i] - c) * 0.03),
+          h: w.h * 0.04,
+        }
+      : w,
+  );
+var KIND = {
+  rose: () => plant("rose"),
+  daisy: () => plant("daisy", norm([0, 0.55, 0.85])),
+  peony: () => plant("peony"),
+  poppy: () => plant("poppy", norm([0, 0.62, 0.78])),
+  hydra: () =>
+    plant("hydra", norm([0, 0.9, 0.42]), 1, [0, 0.05, 0], 0.98),
+  lotus: () => {
+    const o = FL.lotus(
+      place(norm([0, 1, 0.3]), 1.05, [0, -0.25, 0]),
+      1,
+    );
+    for (const [x, y, z, r] of [
+      [-0.95, -0.98, 0.15, 0.62],
+      [1, -1.06, 0.05, 0.7],
+      [0.05, -1.24, 0.55, 0.8],
+    ])
+      for (let q = 0.1; q < r; q += 0.062)
+        strand(
+          o,
+          (t) => [
+            x + q * Math.cos(0.35 + t * 5.7),
+            y - 0.03 * q,
+            z + q * Math.sin(0.35 + t * 5.7) * 0.9,
+          ],
+          (t) => [
+            -Math.cos(0.35 + t * 5.7),
+            0,
+            -Math.sin(0.35 + t * 5.7),
+          ],
+          0.046,
+          () => {
+            const z2 = rr(0.6, 1.05) * (q > r - 0.07 ? 1.25 : 1);
+            return SG.map((c) => c * z2);
+          },
+          null,
+          { off: 0, n: 40 },
+        );
+    return o;
+  },
+  sakura,
+  orchid,
+  roses: () =>
+    bouquet(
+      [
+        ["rose", 0, 0.36, 0.66, 0.5],
+        ["rose", -0.62, 0.42, 0.42, 0.47],
+        ["rose", 0.62, 0.46, 0.42, 0.47],
+        ["rose", -0.32, 1, 0.18, 0.45],
+        ["rose", 0.36, 1.04, 0.16, 0.45],
+        ["rose", -1.1, 0.02, 0.16, 0.42],
+        ["rose", 1.1, 0.06, 0.16, 0.42],
+        ["rose", 0.36, -0.24, 0.66, 0.45],
+        ["rose", -0.36, -0.26, 0.66, 0.45],
+        ["rose", -0.95, 0.8, -0.05, 0.4],
+        ["rose", 1, 0.84, -0.05, 0.4],
+        ["rose", -0.86, -0.52, 0.36, 0.38],
+        ["rose", 0.88, -0.5, 0.36, 0.38],
+        ["rose", 0.02, 1.48, -0.1, 0.38],
+      ],
+      [
+        [
+          [0.3, 0, 0.05],
+          [0.74, 0.03, 0.13],
+          [1, 0.16, 0.28],
+          [1, 0.72, 0.76],
+        ],
+      ],
+    ),
+  tulip: () => plant("tulip", norm([0, 1, 0.3]), 1, [0, -0.25, 0]),
+  lily: () => plant("lily"),
+  mum: () => plant("mum"),
+  sun: () => plant("sun", norm([0, 0.45, 0.9])),
+  bouq: bouquet,
+  face: portrait,
+  tree: () => point((FIR = fir())),
+  tree1: () => FIR,
+  tree2: () => fall(FIR),
+};
+var FIR;
+var VIEW = {
+  daisy: { zoom: 1.08, pitch: 0.1, dy: 0 },
+  peony: { zoom: 0.98, pitch: 0.24, dy: 0 },
+  lotus: { zoom: 1.1, pitch: 0.3, dy: -0.1 },
+  poppy: { zoom: 1.06, pitch: 0.12, dy: 0 },
+  hydra: { zoom: 1.06, pitch: 0.16, dy: 0 },
+  sakura: { zoom: 1.16, pitch: 0.04, dy: -0.08 },
+  orchid: { zoom: 1.36, pitch: 0.04, dy: -0.06 },
+  roses: { zoom: 1.16, pitch: 0.1, dy: -0.1 },
+  face: { zoom: 0.8, pitch: 0.02, dy: 0.02 },
+  tree: { zoom: 1.2, pitch: 0.1, dy: -0.12 },
+  rose: { zoom: 0.92, pitch: 0.3, dy: 0 },
+  tulip: { zoom: 1.02, pitch: 0.14, dy: 0.04 },
+  lily: { zoom: 0.98, pitch: 0.22, dy: 0.02 },
+  mum: { zoom: 0.98, pitch: 0.22, dy: 0 },
+  sun: { zoom: 1.12, pitch: 0.08, dy: 0 },
+  bouq: { zoom: 1.16, pitch: 0.1, dy: -0.1 },
+};
+var hp = (u, k) => {
+  const t = u * 6.2832;
+  return [
+    k * Math.pow(Math.sin(t), 3),
+    (k *
+      (13 * Math.cos(t) -
+        5 * Math.cos(2 * t) -
+        2 * Math.cos(3 * t) -
+        Math.cos(4 * t))) /
+      16 -
+      0.1,
+  ];
+};
+var still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+var GR = [0.34, 0.47, 0.42];
+var back = (u) =>
+  Math.pow(Math.sin(Math.PI * Math.min(1, u * 0.7 + 0.1)), 0.55);
+var openRose = (o, M, P) => {
+  for (let i = 0; i < 11; i++) {
+    const l = i / 10,
+      phi = i * 2.4,
+      sp = mix(2.3, 1.05, l),
+      Rt = mix(0.06, 0.42, l),
+      H = mix(0.66, 0.5, l),
+      S = (u, v) => {
+        const r =
+            Rt * (0.5 + 0.5 * Math.sin(u * 1.5708)) * (1 + v * 0.12) +
+            0.05 * u * u * u * l,
+          y = H * u - 0.02 + 0.035 * Math.sin(v * 5 + i) * u * u,
+          t = phi + v * sp;
+        return [r * Math.cos(t), y, r * Math.sin(t)];
+      };
+    surf(
+      o,
+      S,
+      "v",
+      rng(mix(0.7, 0.3, l), 1, Math.round(mix(3, 7, l))),
+      0.04,
+      (u, v) =>
+        grad(P, 0.16 + 0.3 * l + 0.34 * Math.pow(u, 3) - 0.1 * v * v),
+      M,
+      { n: 24, max: 8 },
+    );
+  }
+  for (const [n, L, a, k, w, y, q] of [
+    [5, 0.6, 0.34, 0.55, 0.46, 0.02, 8],
+    [5, 0.86, 0.72, 0.62, 0.58, -0.02, 10],
+    [6, 1.1, 1.02, 0.66, 0.62, -0.06, 11],
+    [6, 1.34, 1.24, 0.72, 0.72, -0.1, 13],
+  ])
+    for (let i = 0; i < n; i++) {
+      const j = rr(-1, 1),
+        phi = ((i + a * 1.7) * 6.2832) / n + j * 0.06,
+        c = (u, v) =>
+          grad(
+            P,
+            0.1 +
+              0.62 * Math.pow(u, 1.25) +
+              (u > 0.92 ? 0.1 : 0) +
+              (Math.abs(v) > 0.92 ? 0.06 : 0) -
+              0.06 * Math.cos(v * 9) * u,
+          );
+      petal(
+        o,
+        M,
+        phi,
+        0.12,
+        y,
+        L * (1 + j * 0.05),
+        a + j * 0.05,
+        k + j * 0.12,
+        w,
+        back,
+        c,
+        q,
+        0.046,
+        0.045,
+        0.24,
+        18,
+      );
+      const S = (u, v) => {
+        const [r, yy, g] = arc(
+            phi,
+            0.12,
+            y,
+            L * (1 + j * 0.05),
+            a + j * 0.05,
+            k + j * 0.12,
+            u,
+          ),
+          W2 = w * back(u),
+          z =
+            v * v * W2 * 0.24 +
+            0.045 * Math.sin(v * 7 + phi * 5) * u * u * u;
+        return [
+          (r - Math.cos(g) * z) * Math.cos(phi) -
+            Math.sin(phi) * v * W2,
+          yy + Math.sin(g) * z,
+          (r - Math.cos(g) * z) * Math.sin(phi) +
+            Math.cos(phi) * v * W2,
+        ];
+      };
+      surf(o, S, "v", [1], 0.04, () => grad(P, 0.93), M, {
+        n: 30,
+        max: 4.2,
+        off: 0,
+      });
+    }
+  return o;
+};
+var PN = [
+  [0.3, 0.01, 0.13],
+  [1, 0.08, 0.41],
+  [1, 0.44, 0.68],
+  [1, 0.85, 0.92],
+];
+var PW2 = [
+  [0.07, 0, 0.02],
+  [0.4, 0.01, 0.11],
+  [0.86, 0.05, 0.27],
+  [1, 0.4, 0.54],
+];
+var RED = [
+  [
+    [0.26, 0, 0.04],
+    [0.82, 0.04, 0.14],
+    [1, 0.24, 0.26],
+    [1, 0.74, 0.7],
+  ],
+  [
+    [0.3, 0.02, 0.03],
+    [0.95, 0.18, 0.12],
+    [1, 0.42, 0.34],
+    [1, 0.82, 0.74],
+  ],
+  [
+    [0.24, 0, 0.09],
+    [0.8, 0.03, 0.26],
+    [1, 0.22, 0.44],
+    [1, 0.72, 0.8],
+  ],
+];
+var PL = [
+  [0.3, 0.01, 0.04],
+  [0.92, 0.05, 0.12],
+  [1, 0.3, 0.34],
+  [1, 0.8, 0.82],
+];
+var lycoris = (o, M) => {
+  for (let q = 0; q < 5; q++) {
+    const f = q * 1.2566 + 0.5,
+      ax = norm([Math.cos(f), 0.34 + 0.3 * (q % 2), Math.sin(f)]),
+      Q2 = place(
+        ax,
+        1,
+        ax.map((x) => x * 0.16),
+        q * 1.3,
+      ),
+      MM = { s: M.s, v: (x) => M.v(Q2.v(x)), p: (x) => M.p(Q2.p(x)) };
+    for (let i = 0; i < 6; i++) {
+      const phi = i * 1.0472 + q,
+        j = rr(-1, 1),
+        L = 1.62 + 0.14 * j,
+        k = 3.5 + 0.4 * j,
+        S = (u, v) => {
+          const [r, y, g] = arc(
+              phi,
+              0.03,
+              0.06,
+              L,
+              0.3,
+              k,
+              Math.pow(u, 1.25),
+            ),
+            w =
+              0.082 *
+              Math.pow(
+                Math.sin(Math.PI * Math.min(1, u * 0.84 + 0.1)),
+                0.55,
+              ) *
+              (1 + 0.16 * Math.sin(u * 23 + i)),
+            z = 0.03 * Math.sin(u * 21 + v * 2 + i * 2);
+          return [
+            (r - Math.cos(g) * z) * Math.cos(phi) -
+              Math.sin(phi) * v * w,
+            y + Math.sin(g) * z,
+            (r - Math.cos(g) * z) * Math.sin(phi) +
+              Math.cos(phi) * v * w,
+          ];
+        };
+      surf(
+        o,
+        S,
+        "u",
+        [-1, -0.33, 0.33, 1],
+        0.034,
+        (u, v) =>
+          grad(
+            PL,
+            0.16 +
+              0.4 * u +
+              0.26 * Math.pow(Math.max(0, Math.sin(u * 7 + i)), 2) +
+              (Math.abs(v) > 0.9 ? 0.16 : 0),
+          ),
+        MM,
+        { n: 34, max: 3 },
+      );
+    }
+  }
+  for (let i = 0; i < 34; i++) {
+    const f = i * 2.4,
+      a = 0.62 + (0.55 * ((i * 7) % 10)) / 10,
+      L = 1.75 + (0.3 * ((i * 3) % 7)) / 7,
+      c = (u) => {
+        const [r, y] = arc(f, 0.06, 0.1, L, a + 0.62, -1.15, u);
+        return [r * Math.cos(f), y, r * Math.sin(f)];
+      };
+    strand(
+      o,
+      c,
+      () => [-Math.sin(f), 0, Math.cos(f)],
+      0.034,
+      (u) => (u > 0.93 ? [1, 0.86, 0.62] : grad(PL, 0.3 + 0.3 * u)),
+      M,
+      { off: 0, n: 20, max: 9 },
+    );
+    const e = c(1);
+    strand(
+      o,
+      (u) =>
+        add(e, [
+          -Math.sin(f) * (u - 0.5) * 0.1,
+          0.02,
+          Math.cos(f) * (u - 0.5) * 0.1,
+        ]),
+      () => [0, 1, 0.1],
+      0.04,
+      () => [1, 0.88, 0.66],
+      M,
+      { off: 0, max: 4 },
+    );
+  }
+  return o;
+};
+FL.open = (M) => openRose([], M, PN);
+FL.wine = (M) => openRose([], M, PW2);
+var RI = 0;
+FL.alye = (M, b = 1) => FL.rose(M, 0.86, RED[RI % 3], 0.95);
+FL.likoris = (M) => lycoris([], M);
+var tall = (k, ax, tre) => {
+  const o = FL[k](place(ax, 1, [0, 0, 0]), 1);
+  stem(
+    o,
+    [
+      [0, -0.06, 0],
+      [0.02, -1.4, -0.05],
+      [-0.05, -2.8, -0.1],
+      [-0.02, -4.4, -0.1],
+    ],
+    tre ? 0.06 : 0.07,
+    tre ? 7 : 9,
+    0.044,
+    GR,
+  );
+  if (tre)
+    for (const [y, s] of [
+      [-1.35, -1],
+      [-1.62, 1],
+      [-2.15, 1],
+      [-2.45, -1],
+    ]) {
+      const b = [0.01, y, -0.03],
+        e = [s * 0.42, y + 0.16, 0.12];
+      strand(
+        o,
+        (u) => mv(b, e, u),
+        () => [0, 1, 0],
+        0.04,
+        () => GR,
+        null,
+        { off: 0 },
+      );
+      leaf(o, e, [s * 0.9, 0.35, 0.3], 0.62, 0.034);
+      leaf(o, mv(b, e, 0.72), [s * 0.45, 1, 0.25], 0.5, 0.034);
+      leaf(o, mv(b, e, 0.72), [s * 0.65, -0.7, 0.45], 0.5, 0.034);
+    }
+  return o;
+};
+var K = {
+  open: ["Роза раскрытая", PN, 7, 1.42],
+  wine: ["Роза винная", PW2, 7, 1.42],
+  alye: ["Алые розы", RED[0], 19, 1.1],
+  likoris: ["Ликорис", PL, 7, 1.34],
+  rose: [
+    "Роза",
+    [
+      [0.34, 0.01, 0.15],
+      [1, 0.09, 0.42],
+      [1, 0.46, 0.69],
+      [1, 0.84, 0.91],
+    ],
+    7,
+    1.18,
+  ],
+  peony: [
+    "Пион",
+    [
+      [0.34, 0.02, 0.24],
+      [0.98, 0.16, 0.6],
+      [1, 0.54, 0.84],
+      [1, 0.88, 0.97],
+    ],
+    7,
+    1.3,
+  ],
+  tulip: [
+    "Тюльпан",
+    [
+      [0.4, 0.03, 0.06],
+      [1, 0.2, 0.24],
+      [1, 0.5, 0.46],
+      [1, 0.87, 0.82],
+    ],
+    11,
+    0.95,
+  ],
+  mum: [
+    "Хризантема",
+    [
+      [0.24, 0.03, 0.36],
+      [0.8, 0.2, 0.95],
+      [0.92, 0.55, 1],
+      [0.99, 0.88, 1],
+    ],
+    7,
+    1.42,
+  ],
+  lily: [
+    "Лилия",
+    [
+      [0.45, 0.06, 0.22],
+      [1, 0.28, 0.55],
+      [1, 0.74, 0.86],
+      [1, 0.97, 0.99],
+    ],
+    7,
+    1.52,
+  ],
+  sun: [
+    "Подсолнух",
+    [
+      [0.36, 0.12, 0.03],
+      [1, 0.42, 0.05],
+      [1, 0.66, 0.2],
+      [1, 0.9, 0.62],
+    ],
+    7,
+    1.42,
+  ],
+  daisy: [
+    "Ромашка",
+    [
+      [0.42, 0.3, 0.4],
+      [0.86, 0.66, 0.8],
+      [1, 0.9, 0.96],
+      [1, 1, 1],
+    ],
+    11,
+    1.34,
+  ],
+  sakura: [
+    "Сакура",
+    [
+      [0.5, 0.1, 0.26],
+      [1, 0.38, 0.62],
+      [1, 0.68, 0.82],
+      [1, 0.92, 0.96],
+    ],
+    9,
+    1.15,
+  ],
+  orchid: [
+    "Орхидея",
+    [
+      [0.3, 0.02, 0.32],
+      [0.92, 0.14, 0.74],
+      [1, 0.52, 0.88],
+      [1, 0.88, 0.98],
+    ],
+    9,
+    1.12,
+  ],
+  hydra: [
+    "Гортензия",
+    [
+      [0.08, 0.08, 0.42],
+      [0.3, 0.34, 1],
+      [0.56, 0.62, 1],
+      [0.88, 0.92, 1],
+    ],
+    7,
+    1.12,
+  ],
+  lotus: [
+    "Лотос",
+    [
+      [0.44, 0.05, 0.24],
+      [1, 0.26, 0.56],
+      [1, 0.64, 0.78],
+      [1, 0.93, 0.93],
+    ],
+    7,
+    1.42,
+  ],
+  poppy: [
+    "Мак",
+    [
+      [0.36, 0.01, 0.04],
+      [1, 0.08, 0.16],
+      [1, 0.36, 0.38],
+      [1, 0.8, 0.74],
+    ],
+    9,
+    1.3,
+  ],
+};
+var SH0 = {
+  mum: 0.7,
+  lily: 0.84,
+  daisy: 0.92,
+  lotus: 0.9,
+  sakura: 0.9,
+  hydra: 0.88,
+};
+var RAW = { open: 1, wine: 1, alye: 1, likoris: 1 };
+var isLeaf = (c) => c[1] >= c[0] * 0.98 && c[1] > c[2] * 1.03;
+var yel = (c) =>
+  c[0] > 0.7 &&
+  c[2] < c[1] * 0.72 &&
+  (c[1] > 0.68 || (c[1] > 0.42 && c[2] < 0.2));
+var lum = (c) => c[0] * 0.35 + c[1] * 0.5 + c[2] * 0.15;
+var paint = (k, l, rad) => {
+  if (RAW[k]) {
+    for (const w of l)
+      if (isLeaf(w.c)) {
+        const m = lum(w.c) * (k == "wine" ? 1.25 : 1.5);
+        w.c = GR.map((x) => x * Math.min(1.2, m));
+      } else
+        w.c = w.c.map((x) => Math.min(1, x * (0.88 + 0.24 * R())));
+    return l;
+  }
+  const P = K[k][1],
+    own = l.filter(
+      (w) =>
+        !isLeaf(w.c) && !(yel(w.c) && k != "sun" && k != "tulip"),
+    ),
+    L = own.map((w) => lum(w.c)).sort((a, b) => a - b),
+    lo = L[(L.length * 0.04) | 0] || 0,
+    hi = L[(L.length * 0.97) | 0] || 1;
+  for (const w of l) {
+    if (isLeaf(w.c)) {
+      const m = lum(w.c) * 1.5;
+      w.c = GR.map((x) => x * Math.min(1.25, m));
+      continue;
+    }
+    if (k != "sun" && k != "tulip" && yel(w.c)) {
+      w.c = [1, 0.78, 0.42];
+      continue;
+    }
+    const e = Math.min(
+        1,
+        Math.max(0, (lum(w.c) - lo) / (hi - lo || 1)),
+      ),
+      t =
+        Math.min(
+          1,
+          0.1 + (rad ? 0.3 * Math.min(1, rad(w)) : 0.16) + 0.6 * e,
+        ) * (SH0[k] || 1);
+    if (k == "sun" && w.c[0] < 0.5 && w.c[1] < 0.2) {
+      w.c = [0.52, 0.2, 0.07];
+      continue;
+    }
+    w.c = grad(P, t).map((x) => Math.min(1, x * (0.9 + 0.22 * R())));
+  }
+  return l;
+};
+var loose = (w, a) => {
+  const B = cross(w.N, w.T),
+    n = (R() - 0.5) * a;
+  return {
+    ...w,
+    p: add(
+      add(w.p, w.N, (R() - 0.5) * w.h * 1.6 * a),
+      B,
+      (R() - 0.5) * w.h * 1.5 * a,
+    ),
+    T: norm(add(w.T, B, n * 0.34)),
+  };
+};
+var NP = 12;
+var one = (k) =>
+  k == "open"
+    ? plant("open", norm([0, 0.86, 0.51]))
+    : k == "wine"
+      ? tall("wine", norm([0, 1, 0.36]), 1)
+      : k == "alye"
+        ? plant("alye")
+        : k == "likoris"
+          ? tall("likoris", norm([0, 1, 0.2]))
+          : KIND[k]();
+Object.assign(VIEW, {
+  open: { zoom: 0.98, pitch: 0.24, dy: 0 },
+  wine: { zoom: 1.16, pitch: 0.2, dy: 0.06 },
+  alye: { zoom: 0.96, pitch: 0.26, dy: 0 },
+  likoris: { zoom: 1.22, pitch: 0.1, dy: -0.06 },
+});
+var FIELD = [];
+for (let i = 0; i < 20; i++) {
+  const r = i / 19,
+    z = mix(-2.6, 0.55, r),
+    w = mix(2.7, 1.75, r),
+    x = w * (((i * 0.61803 + 0.2) % 1) * 2 - 1),
+    near = Math.abs(x) < 0.42 && z > -1.2;
+  FIELD.push([
+    near ? x + (x < 0 ? -0.75 : 0.75) : x,
+    mix(-0.72, -2.05, Math.pow(r, 0.9)) + 0.1 * Math.sin(i * 2.1),
+    z,
+    0.46 + 0.05 * (i % 3),
+  ]);
+}
+var WW = 2160;
+var HH = 3840;
+var SC = isMob ? 0.375 : 0.5;
+cv.width = Math.round(WW * SC);
+cv.height = Math.round(HH * SC);
+var out = document.createElement("canvas");
+out.width = Math.round(WW * SC);
+out.height = Math.round(HH * SC);
+var X = out.getContext("2d", { alpha: false });
+var gs = document.createElement("canvas");
+gs.width = isMob ? 180 : 270;
+gs.height = isMob ? 320 : 480;
+var GX = gs.getContext("2d");
+var g3 = document.createElement("canvas");
+g3.width = gs.width;
+g3.height = gs.height;
+var GY = g3.getContext("2d");
+var cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+var sm = (a, b, x) => {
+  x = cl((x - a) / (b - a));
+  return x * x * (3 - 2 * x);
+};
+var spr = (x, d) => {
+  x = cl(x / d);
+  return x ? 1 - Math.pow(1 - x, 3) * Math.cos(x * 4.2) : 0;
+};
+var G = new Float32Array(160);
+var O = new Float32Array(160);
+var PH0 = [...Array(NP)].map((_, i) => ({
+  x: Math.cos(i * 2.4) * (1 + (0.55 * ((i * 7) % 5)) / 4),
+  z: Math.sin(i * 2.4) * 1.1 + 0.3,
+  s: 0.1 + 0.035 * (i % 4),
+  p: i * 0.61,
+  r: 0.5 + 0.13 * (i % 5),
+}));
+var reset = () => {
+  G.fill(0);
+  O.fill(0);
+  G[3] = 1;
+};
+var f0 = 1 / Math.tan(0.33);
+var proj = (p, s) => {
+  const asp = WW / HH,
+    D = Math.max((1.66 * f0) / asp, 2.75 * f0) * s.zoom,
+    cy = Math.cos(s.yaw),
+    sy = Math.sin(s.yaw),
+    cx = Math.cos(s.pitch),
+    sx = Math.sin(s.pitch),
+    x = cy * p[0] + sy * p[2] + (((s.cx || 0) * D) / f0) * asp,
+    y = sx * sy * p[0] + cx * p[1] - sx * cy * p[2] + (s.cy * D) / f0,
+    z = -cx * sy * p[0] + sx * p[1] + cx * cy * p[2] - D;
+  return [
+    (((x * f0) / asp / -z) * 0.5 + 0.5) * WW,
+    (0.5 - ((y * f0) / -z) * 0.5) * HH,
+  ];
+};
+var shot = (T, s, o = {}) => {
+  draw(T, {
+    wild: 0.8,
+    G,
+    O,
+    core: o.core || [1, 0.1, 0.4],
+    pitch: 0.2,
+    yaw: 0,
+    cx: 0,
+    fog: 0.27,
+    ...s,
+  });
+  if (o.orb && o.orb.length) {
+    orbit(o.orb);
+    const G0 = G.slice(36 * 4),
+      O0 = O.slice(36 * 4);
+    G.set([0, 0, 0, 1], 38 * 4);
+    O.fill(0, 38 * 4, 39 * 4);
+    draw(T, {
+      G,
+      O,
+      core: [1, 1, 1],
+      pitch: 0.2,
+      yaw: 0,
+      cx: 0,
+      ...s,
+      a: "orb",
+      b: "orb",
+      t: 0,
+      wild: 0,
+      gather: [-9, 1],
+      flash: 0,
+      fog: 0.24,
+      keep: 1,
+      count: o.orb.length,
+    });
+    G.set(G0, 36 * 4);
+    O.set(O0, 36 * 4);
+  }
+  X.globalCompositeOperation = "source-over";
+  X.globalAlpha = 1;
+  X.filter = "none";
+  X.drawImage(cv, 0, 0, WW, HH);
+  GX.globalCompositeOperation = "source-over";
+  GX.drawImage(cv, 0, 0, gs.width, gs.height);
+  GY.globalCompositeOperation = "source-over";
+  if (SOFT) {
+    GY.filter = `blur(${isMob ? 5 : 7}px) brightness(1.55) saturate(1.45)`;
+    GY.drawImage(gs, 0, 0);
+    GY.filter = "none";
+  } else blurry();
+  X.globalCompositeOperation = "screen";
+  X.imageSmoothingQuality = "high";
+  X.globalAlpha = cl(o.glow ?? 0.7);
+  if (X.globalAlpha > 0) X.drawImage(g3, 0, 0, WW, HH);
+  X.globalAlpha = 1;
+  if (o.au) {
+    const cy = HH * (0.5 - (s.cy || 0) / 2),
+      g = X.createRadialGradient(0, 0, 0, 0, 0, 1);
+    g.addColorStop(0, `rgba(${o.col},${0.3 * o.au})`);
+    g.addColorStop(0.55, `rgba(${o.col},${0.09 * o.au})`);
+    g.addColorStop(1, `rgba(${o.col},0)`);
+    X.save();
+    X.translate(WW / 2, cy);
+    X.scale(WW * 0.72, HH * 0.44);
+    X.fillStyle = g;
+    X.fillRect(-2, -2, 4, 4);
+    X.restore();
+  }
+  X.globalCompositeOperation = "source-over";
+};
+var OB;
+var orbit = (l) => {
+  const d = new Float32Array(l.length * 16);
+  l.forEach((w, i) =>
+    d.set(
+      [...w.p, w.h, ...w.T, w.f.y, ...w.N, w.f.as, ...w.c, 38],
+      i * 16,
+    ),
+  );
+  if (!OB) {
+    OB = gl.createBuffer();
+    SH.orb = OB;
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER, OB);
+  gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW);
+};
+var MF = '"SF Mono", ui-monospace, Menlo, Consolas, monospace';
+var text = (
+  t,
+  y,
+  a,
+  {
+    f = `300 74px ${MF}`,
+    sp = 6,
+    c = "#fff2f5",
+    heart = 0,
+    sh = 24,
+  } = {},
+) => {
+  if (a <= 4e-3) return;
+  X.save();
+  X.globalAlpha = a;
+  X.font = f;
+  if ("letterSpacing" in X) X.letterSpacing = sp + "px";
+  X.textAlign = "center";
+  X.textBaseline = "middle";
+  X.shadowColor = "#000";
+  X.shadowBlur = SC * sh;
+  X.fillStyle = c;
+  const w = X.measureText(t).width;
+  let x = WW / 2 + sp / 2;
+  if (heart !== 0) {
+    const hs = parseFloat(/(\d+)px/.exec(f)[1]) * 1.15;
+    x -= hs * 0.75;
+    X.fillText(t, x, y);
+    X.globalAlpha = a * cl(heart);
+    X.fillStyle = "#ff4d83";
+    X.shadowColor = "#ff1e70";
+    X.shadowBlur = SC * 50;
+    X.beginPath();
+    const k = hs * 0.46 * (0.8 + 0.2 * spr(heart, 1)),
+      hx = x + w / 2 + hs * 0.75;
+    for (let i = 0; i <= 60; i++) {
+      const p = hp(i / 60, k);
+      X.lineTo(hx + p[0], y - p[1] - k * 0.05);
+    }
+    X.fill();
+  } else X.fillText(t, x, y);
+  X.restore();
+};
+var type = (t, y, x, o) => {
+  if (x <= 0) return;
+  const n = Math.min(t.length, Math.floor(x * 10));
+  text(t.slice(0, n) + (n < t.length ? "▏" : ""), y, 1, {
+    ...o,
+    heart:
+      o.heart === void 0
+        ? 0
+        : n == t.length
+          ? cl((x - t.length / 10) * 2.2, 1e-3)
+          : 1e-3,
+  });
+};
+var STAR = [...Array(110)].map((_, i) => [
+  (i * 0.61803) % 1,
+  (i * 0.75488 + 0.13) % 1,
+  0.4 + ((i * 7) % 10) / 10,
+  i * 1.7,
+]);
+var spark = (x, y, r, al, c = "#fff8f2") => {
+  if (al <= 0.01) return;
+  X.globalAlpha = Math.min(1, al);
+  X.fillStyle = c;
+  X.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const a = i * 0.7854,
+      q = i % 2 ? r * 0.1 : r * (i % 4 ? 0.8 : 1.15);
+    X.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q);
+  }
+  X.closePath();
+  X.fill();
+  X.beginPath();
+  X.arc(x, y, r * 0.17, 0, 6.3);
+  X.fill();
+  X.globalAlpha = 1;
+};
+var sky = (T, a, cx, cy, rx, ry) => {
+  X.globalCompositeOperation = "screen";
+  for (const [x, y, r, p] of STAR) {
+    const Q2 = x * WW,
+      Y = y * HH;
+    if (((Q2 - cx) / rx) ** 2 + ((Y - cy) / ry) ** 2 < 1) continue;
+    const tw = 0.45 + 0.55 * Math.sin(T * (0.9 + r) + p);
+    spark(
+      Q2,
+      Y,
+      (r > 1.2 ? 44 : r > 0.8 ? 21 : 10) * (0.8 + 0.3 * tw),
+      a * Math.max(0.06, tw) * 0.9,
+    );
+  }
+  X.globalCompositeOperation = "source-over";
+};
+var REEL = {};
+var HS = 1.42;
+var HO = [...Array(400)].map((_, i) => {
+  const t = (i / 400) * 6.2832;
+  return [
+    Math.pow(Math.sin(t), 3),
+    (13 * Math.cos(t) -
+      5 * Math.cos(2 * t) -
+      2 * Math.cos(3 * t) -
+      Math.cos(4 * t)) /
+      16 +
+      0.12,
+  ];
+});
+var inH = (x, y) => {
+  let c = false;
+  for (let i = 0, j = 399; i < 400; j = i++) {
+    const a = HO[i],
+      b = HO[j];
+    if (
+      a[1] > y != b[1] > y &&
+      x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0]
+    )
+      c = !c;
+  }
+  return c;
+};
+var edge = (x, y) => {
+  let d = 9;
+  for (const p of HO) {
+    const q = (p[0] - x) ** 2 + (p[1] - y) ** 2;
+    if (q < d) d = q;
+  }
+  return Math.sqrt(d);
+};
+var hz = (x, y) =>
+  0.5 * Math.pow(Math.min(1, edge(x, y) / 0.52), 0.55);
+var ROZ = [
+  [0.42, 0.05, 0.22],
+  [1, 0.3, 0.58],
+  [1, 0.56, 0.76],
+  [1, 0.88, 0.95],
+];
+var heartWords = () => {
+  const o = [];
+  for (const [sc, dim, h, st] of [
+    [1, 1, 0.062, 0.05],
+    [0.86, 0.42, 0.06, 0.075],
+  ])
+    for (const s of [1, -1])
+      for (let y = -1; y < 0.95; y += st) {
+        let a = null;
+        for (let x = -1.05; x <= 1.06; x += 0.01) {
+          const i = inH(x, y);
+          if (i && a === null) a = x;
+          if ((!i || x > 1.05) && a !== null) {
+            let q = a + rr(0, 0.03);
+            const e = x;
+            while (q < e - 0.02) {
+              let f = pick(5.2),
+                w = h * f.as * 0.94;
+              for (let k = 0; k < 14 && q + w > e + 0.03; k++) {
+                f = pick(3.2);
+                w = h * f.as * 0.94;
+              }
+              if (q + w > e + 0.05) break;
+              const c = q + w / 2,
+                z = hz(c, y),
+                dx = 0.03,
+                sl = cl(
+                  (hz(Math.min(e - 5e-3, c + dx), y) -
+                    hz(Math.max(a + 5e-3, c - dx), y)) /
+                    (2 * dx),
+                  -1.6,
+                  1.6,
+                ),
+                n = norm([-sl, 0.25 * y, 1]);
+              const v = dim * rr(0.72, 1.08);
+              o.push({
+                p: [
+                  c * HS * sc,
+                  (y * sc + 0.02) * HS,
+                  s * z * HS * sc,
+                ],
+                T: norm([1, 0, s * sl]),
+                N: [n[0], n[1], s * n[2]],
+                c: grad(ROZ, rr(0.42, 0.8)).map((k) => k * v),
+                h: h * HS * sc,
+                f,
+                g: 0,
+              });
+              q += w + h * 0.16;
+            }
+            a = null;
+          }
+        }
+      }
+  return o;
+};
+var HN = {};
+var STOPS = [];
+var Z0 = 11.5;
+var Z_IN = 1.4;
+var Z_STEP = 0.85;
+var heartToFlower = () => {
+  seed = 515;
+  ph = SETS.love;
+  few = SETS.few;
+  const H = heartWords();
+  DN = 0.66;
+  RI = 0;
+  const F = paint("open", one("open"), null).map((w) => ({
+    ...loose(w, 0.8),
+    g: isLeaf(w.c) ? 21 : 0,
+  }));
+  DN = 1;
+  const ord = (l, n) => {
+      const a = [...l].sort((p, q) => q.p[1] - p.p[1]),
+        o = [];
+      for (let i = 0; i < n; i++) {
+        const s = a
+          .slice(
+            Math.floor((i * a.length) / n),
+            Math.floor(((i + 1) * a.length) / n),
+          )
+          .sort((p, q) => p.p[0] - q.p[0]);
+        o.push(s);
+      }
+      return o;
+    },
+    NB = 46,
+    hb = ord(H, NB),
+    fb = ord(F, NB),
+    A = [],
+    B = [];
+  for (let b = 0; b < NB; b++) {
+    const n = Math.max(hb[b].length, fb[b].length);
+    for (let i = 0; i < n; i++) {
+      A.push(hb[b][Math.floor((i * hb[b].length) / n)]);
+      B.push(fb[b][Math.floor((i * fb[b].length) / n)]);
+    }
+  }
+  HN.a = A;
+  HN.b = B;
+  shape("heart", A);
+  shape("rosa", B);
+
+  const rosaPool =
+    B.length > W
+      ? [...Array(W)].map((_, i) => B[Math.floor((i * B.length) / W)])
+      : B;
+  const blockers = rosaPool.filter((_, i) => i % 12 === 0);
+  const byPhrase = new Map();
+  for (const w of rosaPool) {
+    let arr = byPhrase.get(w.f);
+    if (!arr) {
+      arr = [];
+      byPhrase.set(w.f, arr);
+    }
+    arr.push(w);
+  }
+  const baseCam = norm([0, 0.42, 0.91]);
+  const rawStops = [];
+  for (const f of SETS.love) {
+    const allForF = byPhrase.get(f) || [];
+    if (!allForF.length) continue;
+    let list = allForF.filter(
+      (w) => w.g === 0 && w.h > 0.025 && w.p[1] > -0.55,
+    );
+    if (!list.length) list = allForF.filter((w) => w.g === 0);
+    if (!list.length) list = allForF;
+
+    const scored = [];
+    for (const w of list) {
+      const nd =
+        w.N[0] * baseCam[0] + w.N[1] * baseCam[1] + w.N[2] * baseCam[2];
+      const dir = nd >= 0 ? w.N : [-w.N[0], -w.N[1], -w.N[2]];
+      const vd = norm(mv(baseCam, dir, 0.52));
+      const face = Math.abs(
+        w.N[0] * vd[0] + w.N[1] * vd[1] + w.N[2] * vd[2],
+      );
+      const baseScore =
+        face * 2.0 +
+        Math.min(lum(w.c), 0.85) * 2.2 +
+        (w.p[2] + w.p[1] * 0.45) * 0.45;
+      scored.push({ w, vd, baseScore });
+    }
+    scored.sort((a, b) => b.baseScore - a.baseScore);
+    const top = scored.slice(0, 16);
+
+    let best = top[0].w;
+    let bestDir = top[0].vd;
+    let bestScore = -1e9;
+    for (const { w, vd, baseScore } of top) {
+      let occ = 0;
+      for (const b of blockers) {
+        if (b === w) continue;
+        const ux = b.p[0] - w.p[0],
+          uy = b.p[1] - w.p[1],
+          uz = b.p[2] - w.p[2];
+        const pd = ux * vd[0] + uy * vd[1] + uz * vd[2];
+        if (pd > 0.06) {
+          const p2 = ux * ux + uy * uy + uz * uz - pd * pd;
+          if (p2 < 0.026) occ++;
+        }
+      }
+      const score = baseScore - occ * 1.5;
+      if (score > bestScore) {
+        bestScore = score;
+        best = w;
+        bestDir = vd;
+      }
+    }
+    const wordW = best.h * best.f.as;
+    const viewW = Math.max(isMob ? 0.36 : 0.42, wordW * (isMob ? 1.48 : 1.62));
+    const dist = cl(
+      (viewW * f0) / (2 * (WW / HH)),
+      isMob ? 0.85 : 0.95,
+      isMob ? 1.55 : 1.65,
+    );
+    rawStops.push({
+      p: best.p,
+      yaw: cl(Math.atan2(-bestDir[0], bestDir[2]), -0.75, 0.75),
+      pitch: cl(Math.asin(cl(bestDir[1], -0.9, 0.9)), 0.05, 0.85),
+      dist,
+    });
+  }
+  STOPS = [];
+  if (rawStops.length) {
+    const used = new Uint8Array(rawStops.length);
+    let cur = 0;
+    let bestStart = 1e9;
+    rawStops.forEach((s, i) => {
+      const d =
+        (s.p[0] - 0) ** 2 + (s.p[1] - 0.3) ** 2 + (s.p[2] - 0.7) ** 2;
+      if (d < bestStart) {
+        bestStart = d;
+        cur = i;
+      }
+    });
+    for (let step = 0; step < rawStops.length; step++) {
+      used[cur] = 1;
+      STOPS.push(rawStops[cur]);
+      let nxt = -1,
+        bestD = 1e9;
+      for (let j = 0; j < rawStops.length; j++) {
+        if (used[j]) continue;
+        const a = rawStops[cur].p,
+          b = rawStops[j].p;
+        const d =
+          (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
+        if (d < bestD) {
+          bestD = d;
+          nxt = j;
+        }
+      }
+      if (nxt < 0) break;
+      cur = nxt;
+    }
+    REEL.serd.dur =
+      Z0 + Z_IN + Math.max(0, STOPS.length - 1) * Z_STEP + 1.0 + 2.2 + 1.5;
+  }
+  window.CNT = [H.length, F.length, A.length, MAIN.length];
+};
+var D0 = 7.5;
+var codeLines = [
+  ["// i love you, in every language", -0.7, 0.15],
+  ["const words = {", 0.15, 0.42],
+  ['  en: "i love you",', 0.42, 0.72],
+  ['  uz: "seni sevaman",', 0.72, 1.05],
+  ['  fr: "je t’aime",', 1, 1.2],
+  ['  ja: "愛してる",', 1.2, 1.35],
+  ['  ar: "أحبكِ",', 1.35, 1.5],
+  ["  // and 90 more", 1.5, 1.8],
+  ["}", 1.8, 1.84],
+  ["", 1.85, 1.87],
+  ["const heart = new Heart(words)", 1.9, 2.45],
+  ["heart.turn(360)", 2.5, 2.95],
+  ["heart.beat()", 3.45 - 0.45 + 0, 3.45],
+  ["", 3.6, 3.62],
+  ["// she likes flowers", 3.7, 4.2],
+  ["const flower = heart.fold()", 4.3, 5.1],
+  ["flower.stem.grow()", 5.6, 6.3],
+  ["flower.bloom()", 6.85, D0 - 0.05],
+  ["", D0 + 0.4, D0 + 0.42],
+  ["for (const petal of flower) {", 8.1, 8.9],
+  ['  petal.open("slowly")', 8.95, 9.6],
+  ["}", 9.65, 9.7],
+  ["", 9.8, 9.82],
+  ["send(flower, her)", 10.2, 10.8],
+];
+var KT =
+  /(\/\/.*)|("[^"]*")|(\b(?:const|let|new|for|of)\b)|(\b(?:heart|flower|petal|words)\b)|(\b[a-zA-Z]+(?=\())|(\b[a-zA-Z]+\b)|(\d+)|(\s+)|(.)/g;
+var kodS = (T, a, y0) => {
+  if (a <= 0) return;
+  const FZ = isMob ? 64 : 60,
+    LN = isMob ? 108 : 104,
+    X0 = isMob ? 260 : 330;
+  X.save();
+  X.font = `300 ${FZ}px ${MF}`;
+  if ("letterSpacing" in X) X.letterSpacing = "0px";
+  X.textBaseline = "middle";
+  X.textAlign = "left";
+  let cur = 0;
+  codeLines.forEach((l, i) => {
+    if (T >= l[1]) cur = i;
+  });
+  let pos = 0;
+  for (let i = 1; i < codeLines.length; i++)
+    pos += sm(codeLines[i][1] - 0.03, codeLines[i][1] + 0.16, T);
+  codeLines.forEach((l, i) => {
+    const d = i - pos;
+    if (d < -6.6 || d > 1 || T < l[1]) return;
+    const ch = [...l[0]],
+      n = Math.ceil(ch.length * cl((T - l[1]) / (l[2] - l[1]))),
+      y = y0 + d * LN,
+      al = a * cl((d + 6.6) / 3);
+    X.shadowBlur = SC * 0;
+    X.globalAlpha = al * 0.45;
+    X.fillStyle = "#a98a98";
+    X.textAlign = "right";
+    X.fillText(i + 1, X0 - 60, y);
+    X.textAlign = "left";
+    let c = 0,
+      x = X0;
+    const vis = ch.slice(0, n).join("");
+    for (const m of l[0].matchAll(KT)) {
+      if (c >= vis.length) break;
+      const t = m[0].slice(0, vis.length - c),
+        col = m[1]
+          ? "#8d7280"
+          : m[2]
+            ? "#ffb09a"
+            : m[3]
+              ? "#ff6fa8"
+              : m[4]
+                ? "#ffd9e6"
+                : m[5]
+                  ? "#ffcf8a"
+                  : m[6]
+                    ? "#fff2f5"
+                    : m[7]
+                      ? "#ffcf8a"
+                      : "#bd9fae";
+      X.globalAlpha = al;
+      X.fillStyle = col;
+      X.shadowColor = col;
+      X.shadowBlur = SC * 10;
+      X.fillText(t, x, y);
+      x += X.measureText(t).width;
+      c += m[0].length;
+    }
+    if (i == cur && (T < l[2] || Math.sin(T * 9) > -0.2)) {
+      X.shadowBlur = SC * 0;
+      X.globalAlpha = a;
+      X.fillStyle = "#ff8dbb";
+      X.fillRect(x + 8, y - 36, 30, 68);
+    }
+  });
+  X.restore();
+};
+var eas = (x) => {
+  x = cl(x);
+  return x * x * x * (x * (6 * x - 15) + 10);
+};
+var dwell = (x) =>
+  x < 0.5 ? 0.08 * sm(0, 0.5, x) : 0.08 + 0.92 * sm(0.5, 1, x);
+var GLI = [...Array(64)].map((_, i) => ({
+  i: (i * 0.61803) % 1,
+  p: i * 2.4,
+  s: 0.8 + ((i * 7) % 10) / 11,
+  v: 1.6 + ((i * 3) % 7) / 5,
+}));
+REEL.serd = {
+  dur: 17.4,
+  prep: ["serd"],
+  f(T) {
+    reset();
+    G.set([0, 0, 0, 1], 84);
+    const M0 = 4.25,
+      m = cl((T - M0) / 3.25),
+      k = m * m * (3 - 2 * m),
+      hit =
+        T > D0
+          ? Math.exp(-(T - D0) * 1.7) * sm(D0 - 0.03, D0 + 0.1, T)
+          : 0,
+      bt = [3.45, 3.95].reduce(
+        (s2, b) =>
+          s2 +
+          (T > b - 0.05
+            ? Math.exp(-(T - b) * 7) * sm(b - 0.05, b + 0.04, T)
+            : 0),
+        0,
+      ),
+      tl = cl((T - D0 + 0.02) / 4),
+      bl = mix(0.32, 1, 0.65 * tl + 0.35 * tl * tl * (3 - 2 * tl));
+    const turn = eas((T - 1.2) / 5.6) * 6.2832,
+      ya =
+        -0.1 +
+        turn +
+        mix(
+          0,
+          0.1 + 0.18 * Math.sin((T - D0) * 0.42),
+          sm(D0 - 0.6, D0 + 2, T),
+        ),
+      fin = sm(D0, D0 + 4, T);
+    let zoom =
+        mix(mix(1.16, 1.06, sm(0, 4, T)), mix(1.14, 1.1, fin), k) -
+        0.035 * bt -
+        0.03 * hit,
+      pitch = mix(0.05, mix(0.18, 0.4, fin), k),
+      yaw = ya,
+      cx = 0,
+      cy = mix(0.235, mix(0.3, 0.27, fin), k),
+      fog = mix(0.42, 0.27, k),
+      glow = mix(0.46, 0.62, k) + bt * 0.2 + hit * 0.35,
+      au = mix(0.35, 0.45, k) + hit * 0.7;
+
+    if (STOPS.length && T > Z0) {
+      const Z1 = Z0 + Z_IN,
+        Z2 = Z1 + Math.max(0, STOPS.length - 1) * Z_STEP,
+        Z3 = Z2 + 1.0,
+        Z4 = Z3 + 2.2,
+        zoomAmt = sm(Z0, Z1, T) * (1 - sm(Z3, Z4, T));
+      if (zoomAmt > 1e-4) {
+        let sa = STOPS[0],
+          sb = STOPS[0],
+          f = 0;
+        if (T > Z1 && STOPS.length > 1) {
+          const u = cl((T - Z1) / Z_STEP, 0, STOPS.length - 1);
+          const idx = Math.min(STOPS.length - 2, Math.floor(u));
+          sa = STOPS[idx];
+          sb = STOPS[idx + 1];
+          f = dwell(u - idx);
+        }
+        const tp = mv(sa.p, sb.p, f),
+          tyaw = mix(sa.yaw, sb.yaw, f),
+          tpitch = mix(sa.pitch, sb.pitch, f),
+          tdist = mix(sa.dist, sb.dist, f),
+          baseYaw = ya - 6.2832;
+        yaw = mix(baseYaw, tyaw, zoomAmt);
+        pitch = mix(pitch, tpitch, zoomAmt);
+        const cy0 = Math.cos(yaw),
+          sy0 = Math.sin(yaw),
+          cx0 = Math.cos(pitch),
+          sx0 = Math.sin(pitch),
+          rx = cy0 * tp[0] + sy0 * tp[2],
+          ry = sx0 * sy0 * tp[0] + cx0 * tp[1] - sx0 * cy0 * tp[2],
+          rz = -cx0 * sy0 * tp[0] + sx0 * tp[1] + cx0 * cy0 * tp[2],
+          asp = WW / HH,
+          D_base = Math.max((1.66 * f0) / asp, 2.75 * f0),
+          D_tgt = Math.max(0.5, tdist + rz),
+          zoom_tgt = D_tgt / D_base,
+          cx_tgt = -rx / ((D_tgt / f0) * asp),
+          cy_tgt = -ry / (D_tgt / f0);
+        zoom = mix(zoom, zoom_tgt, zoomAmt);
+        cx = mix(0, cx_tgt, zoomAmt);
+        cy = mix(cy, cy_tgt, zoomAmt);
+        fog = mix(fog, 0.06, zoomAmt);
+        glow = mix(glow, 0.34, zoomAmt);
+        au = mix(au, 0.16, zoomAmt);
+      }
+    }
+
+    const s = {
+      a: "heart",
+      b: "rosa",
+      t: m,
+      wild: 0,
+      gather: [-1.5, 3.6],
+      zoom,
+      pitch,
+      yaw,
+      cx,
+      cy,
+      fog,
+      flash: bt * 0.3 + hit * 0.75 + 0.03 * Math.sin(T * 2.2),
+      B0: [0, 0, 0, bl],
+      B1: [0, 0.86, 0.51, 0],
+    };
+    shot(T, s, {
+      core: [1, 0.12, 0.45],
+      glow,
+      au,
+      col: "255,60,130",
+    });
+    X.globalCompositeOperation = "screen";
+    for (const g of GLI) {
+      const j = Math.floor(g.i * HN.a.length),
+        A = HN.a[j].p,
+        p = proj(A, s),
+        a =
+          Math.pow(Math.max(0, Math.sin(T * g.v + g.p)), 6) *
+          sm(1.2, 2.6, T) *
+          (1 - sm(0.15, 0.6, k));
+      spark(p[0], p[1], 46 * g.s, a * 0.95, "#ffeaf3");
+    }
+    X.globalCompositeOperation = "source-over";
+    sky(
+      T,
+      sm(0, 1.2, T) * 0.75,
+      WW / 2,
+      HH * 0.38,
+      WW * 0.38,
+      HH * 0.17,
+    );
+    {
+      const g = X.createLinearGradient(0, HH * 0.6, 0, HH * 0.7),
+        d = 0.86 * (1 - sm(11.2, 12.2, T)) * sm(0, 0.4, T + 0.4);
+      g.addColorStop(0, "rgba(0,0,0,0)");
+      g.addColorStop(1, `rgba(0,0,0,${d})`);
+      X.fillStyle = g;
+      X.fillRect(0, HH * 0.6, WW, HH * 0.4);
+    }
+    {
+      const g = X.createLinearGradient(0, HH * 0.05, 0, HH * 0.17),
+        d = 0.8 * (1 - sm(4.2, 5, T));
+      g.addColorStop(0, `rgba(0,0,0,${d})`);
+      g.addColorStop(0.6, `rgba(0,0,0,${d})`);
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      X.fillStyle = g;
+      X.fillRect(0, 0, WW, HH * 0.17);
+    }
+    kodS(T, 1 - sm(11.2, 12, T), HH * 0.808);
+    text(`100 formas de`, HH * 0.085, 1 - sm(4.6, 5.3, T), {
+      f: `300 ${isMob ? 92 : 86}px ${MF}`,
+      sp: 4,
+      sh: 60,
+    });
+    text(
+      `decir te amo`,
+      HH * 0.114,
+      sm(0.5, 1, T) * (1 - sm(4.6, 5.3, T)),
+      { f: `300 ${isMob ? 92 : 86}px ${MF}`, sp: 4, sh: 60 },
+    );
+  },
+};
+var SOFT = "filter" in CanvasRenderingContext2D.prototype;
+var g4 = document.createElement("canvas");
+g4.width = 68;
+g4.height = 120;
+var G4 = g4.getContext("2d");
+var blurry = () => {
+  G4.imageSmoothingQuality = "high";
+  G4.drawImage(gs, 0, 0, 68, 120);
+  GY.imageSmoothingQuality = "high";
+  GY.drawImage(g4, 0, 0, gs.width, gs.height);
+  GY.globalCompositeOperation = "lighter";
+  GY.globalAlpha = 0.55;
+  for (const [x, y] of [
+    [-5, 0],
+    [5, 0],
+    [0, -5],
+    [0, 5],
+  ]) {
+    GY.globalAlpha = 0.16;
+    GY.drawImage(g4, x, y, gs.width, gs.height);
+  }
+  GY.globalAlpha = 1;
+  GY.globalCompositeOperation = "source-over";
+};
+X.scale(SC, SC);
+document.body.append(out);
+try {
+  await Promise.race([
+    Promise.all(
+      ["300 60px monospace", "92px Mazzard"].map((f) =>
+        document.fonts.load(f, "люблю love ♥▏"),
+      ),
+    ),
+    new Promise((r) => setTimeout(r, 1500)),
+  ]);
+} catch {}
+atlas(LOVE);
+{
+  const f = document.createElement("canvas");
+  f.width = f.height = 4;
+  tex(f, 1);
+}
+glinit();
+heartToFlower();
+var T0 = performance.now();
+var play = () => {
+  REEL.serd.f(((performance.now() - T0) / 1e3) % REEL.serd.dur);
+  if (!window.HOLD) requestAnimationFrame(play);
+};
+window.at = (T) => REEL.serd.f(T);
+play();
+
+const bgm = document.getElementById("bgm");
+const btnPlay = document.getElementById("btnPlay");
+const btnPick = document.getElementById("btnPick");
+const pickAudio = document.getElementById("pickAudio");
+let fileMissing = false;
+let userPaused = false;
+let playing = false;
+let ac = null;
+let synthTimer = null;
+let synthMaster = null;
+
+const CHORDS = [
+  [293.66, 369.99, 440.0, 554.37],
+  [246.94, 293.66, 369.99, 440.0],
+  [196.0, 246.94, 293.66, 369.99],
+  [220.0, 277.18, 329.63, 440.0],
+];
+const MELODY = [
+  587.33, 659.25, 739.99, 659.25, 587.33, 554.37, 440.0, 587.33,
+  587.33, 739.99, 880.0, 739.99, 659.25, 587.33, 554.37, 493.88,
+  493.88, 587.33, 659.25, 739.99, 659.25, 587.33, 493.88, 440.0,
+  554.37, 659.25, 587.33, 554.37, 440.0, 493.88, 554.37, 440.0,
+];
+
+function ensureAudioCtx(fromGesture) {
+  try {
+    if (!ac) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      ac = new AC();
+    }
+    if (fromGesture && ac.state === "suspended") {
+      ac.resume().catch(() => {});
+    }
+  } catch {}
+}
+
+function stopSynthOnly() {
+  clearInterval(synthTimer);
+  synthTimer = null;
+  if (synthMaster) {
+    try {
+      synthMaster.disconnect();
+    } catch {}
+    synthMaster = null;
+  }
+}
+
+async function startSynth(fromGesture) {
+  ensureAudioCtx(fromGesture);
+  if (!ac) return false;
+  if (ac.state === "suspended") {
+    ac.resume().catch(() => {});
+    await new Promise((r) => setTimeout(r, 60));
+  }
+  if (ac.state !== "running") {
+    playing = false;
+    btnPlay.textContent = "♪ Tocar para sonar";
+    return false;
+  }
+
+  stopSynthOnly();
+  const master = ac.createGain();
+  master.gain.value = 0.22;
+  synthMaster = master;
+  const delay = ac.createDelay();
+  delay.delayTime.value = 0.36;
+  const fb = ac.createGain();
+  fb.gain.value = 0.28;
+  const lp = ac.createBiquadFilter();
+  lp.type = "lowpass";
+  lp.frequency.value = 1400;
+  master.connect(ac.destination);
+  master.connect(delay);
+  delay.connect(lp);
+  lp.connect(fb);
+  fb.connect(delay);
+  lp.connect(ac.destination);
+
+  let step = 0;
+  const playStep = () => {
+    if (!playing || !synthMaster) return;
+    const t = ac.currentTime + 0.03;
+    const note = MELODY[step % MELODY.length];
+
+    const o1 = ac.createOscillator();
+    const o2 = ac.createOscillator();
+    const g = ac.createGain();
+    o1.type = "sine";
+    o2.type = "triangle";
+    o1.frequency.setValueAtTime(note, t);
+    o2.frequency.setValueAtTime(note * 2, t);
+    const g2 = ac.createGain();
+    g2.gain.value = 0.14;
+    o1.connect(g);
+    o2.connect(g2);
+    g2.connect(g);
+    g.connect(master);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.32, t + 0.025);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.5);
+    o1.start(t);
+    o2.start(t);
+    o1.stop(t + 1.55);
+    o2.stop(t + 1.55);
+
+    if (step % 8 === 0) {
+      const chord = CHORDS[(step / 8) % CHORDS.length];
+      for (const freq of chord) {
+        const po = ac.createOscillator();
+        const pg = ac.createGain();
+        const pf = ac.createBiquadFilter();
+        pf.type = "lowpass";
+        pf.frequency.value = 650;
+        po.type = "triangle";
+        po.frequency.setValueAtTime(freq, t);
+        po.connect(pf);
+        pf.connect(pg);
+        pg.connect(master);
+        pg.gain.setValueAtTime(0.0001, t);
+        pg.gain.linearRampToValueAtTime(0.08, t + 0.6);
+        pg.gain.exponentialRampToValueAtTime(0.0001, t + 3.4);
+        po.start(t);
+        po.stop(t + 3.5);
+      }
+    }
+    step++;
+  };
+  playing = true;
+  btnPlay.textContent = "❚❚ Pausar";
+  playStep();
+  synthTimer = setInterval(playStep, 430);
+  return true;
+}
+
+function stopMusic() {
+  userPaused = true;
+  playing = false;
+  bgm.pause();
+  stopSynthOnly();
+  btnPlay.textContent = "♪ Música";
+}
+
+async function startMusic(fromGesture = false) {
+  userPaused = false;
+  if (fromGesture) ensureAudioCtx(true);
+  if (!fileMissing && !bgm.error) {
+    try {
+      await bgm.play();
+      stopSynthOnly();
+      playing = true;
+      btnPlay.textContent = "❚❚ Pausar";
+      removeUnlockListeners();
+      return true;
+    } catch (err) {
+      if (err && err.name === "NotAllowedError") {
+        playing = false;
+        btnPlay.textContent = "♪ Tocar para sonar";
+        return false;
+      }
+      fileMissing = true;
+    }
+  }
+  const ok = await startSynth(fromGesture);
+  if (ok) removeUnlockListeners();
+  return ok;
+}
+
+bgm.addEventListener("error", () => {
+  fileMissing = true;
+  if (!userPaused && !playing) startMusic(false);
+});
+
+btnPlay.addEventListener("click", (e) => {
+  e.stopPropagation();
+  if (playing) stopMusic();
+  else startMusic(true);
+});
+
+btnPick.addEventListener("click", (e) => {
+  e.stopPropagation();
+  pickAudio.click();
+});
+
+pickAudio.addEventListener("change", () => {
+  const file = pickAudio.files && pickAudio.files[0];
+  if (!file) return;
+  bgm.src = URL.createObjectURL(file);
+  fileMissing = false;
+  startMusic(true);
+});
+
+const unlock = () => {
+  if (!userPaused && !playing) startMusic(true);
+};
+function removeUnlockListeners() {
+  ["pointerdown", "touchstart", "keydown", "click"].forEach((ev) =>
+    window.removeEventListener(ev, unlock),
+  );
+}
+["pointerdown", "touchstart", "keydown", "click"].forEach((ev) =>
+  window.addEventListener(ev, unlock, { passive: true }),
+);
+
+startMusic(false);
+} catch (err) {
+  const box = document.getElementById("errBox");
+  box.style.display = "block";
+  box.textContent = "Error al iniciar la animación: " + (err && err.message ? err.message : err);
+}
+})();
+</script>
+</body>
+</html>
